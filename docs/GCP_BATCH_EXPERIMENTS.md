@@ -1,5 +1,13 @@
 # Running Experiment 1: FHP SD-CFR efficiency audit
 
+## SD-CFR Experiment 6 strategic-position audit
+
+For the new evaluation-only, full-history 24h/48h strategic audit, use the
+[staged profile, pilot and development guide](sd_exp6_strategic_audit.md).
+Launch from this repository with `bash gcp/run_sd_exp6_strategic_audit.sh`.
+Each stage is separately submitted and bounded; none starts training or a
+cross-algorithm comparison. Its source-only local bundle does not use `REPO_REF`.
+
 ## SD-CFR versus UCV-ESCHER duration evaluation
 
 The evaluation-only cross-algorithm experiment compares SD-CFR Exp5 with

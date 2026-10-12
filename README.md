@@ -2,6 +2,12 @@
 
 ## Shared policy evaluation
 
+The **Experiment 6 strategic-position audit** evaluates the full 48-hour SD-CFR
+mixtures and their 24-hour prefixes against five fixed rule opponents. A
+full-archive profile precedes the separately reviewed pilot and three-seed
+development stages. It does not compare algorithms or retrain policies. See
+the [protocol and launch guide](docs/sd_exp6_strategic_audit.md).
+
 A dedicated retrospective **SD-CFR internal league** evaluates the unresolved
 Exp2/Exp3 representation comparison, Exp4/Exp5 parallel-traversal comparison,
 Exp5/Exp6 repeatability, and Exp6/Exp7 final-policy selection. It uses all nine
