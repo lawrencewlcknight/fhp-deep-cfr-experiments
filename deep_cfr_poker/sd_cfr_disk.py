@@ -228,9 +228,14 @@ Used for LBR's hypothetical-hand queries; never exposes the sampled hidden
 historical network. Vectorises over models in bounded batches. Caches only
 bounded, public information-state results, not full trees or opponent cards.
 """
-    def __init__(self, reader, game, *, model_batch_size=128, cache_size=20000):
+    def __init__(self, reader, game, *, model_batch_size=128, cache_size=20000,
+                 inference_precision="float32"):
         self.reader, self.game = reader, game
-        self.network = reader.network()
+        if inference_precision not in ("float32", "float64"):
+            raise ValueError("Explicit float32 or float64 inference precision required")
+        self.inference_precision = inference_precision
+        self.inference_dtype = getattr(torch, inference_precision)
+        self.network = reader.network().to(dtype=self.inference_dtype)
         self.batch_size = int(model_batch_size)
         self.cache_size = int(cache_size)
         if self.batch_size < 1 or self.cache_size < 1:
@@ -256,7 +261,8 @@ bounded, public information-state results, not full trees or opponent cards.
             cursor.apply_action(action)
         features.append(self.reader.information_state(state, player))
         masks.append(state.legal_actions_mask(player))
-        inputs = torch.tensor(np.asarray(features), dtype=torch.float32)
+        # Preserve the deployed FP32 input encoding even when arithmetic is FP64.
+        inputs = torch.tensor(np.asarray(features, dtype=np.float32), dtype=self.inference_dtype)
         mask = np.asarray(masks, dtype=np.float64)
         numerator = np.zeros(self.reader.contract["num_actions"], dtype=np.float64)
         denominator = 0.0
@@ -264,7 +270,7 @@ bounded, public information-state results, not full trees or opponent cards.
             for chunk_index in range(len(self.reader.chunks)):
                 array = self.reader.chunk(chunk_index)
                 for start in range(0, len(array), self.batch_size):
-                    flat = torch.from_numpy(array[start:start + self.batch_size, player].copy())
+                    flat = torch.from_numpy(array[start:start + self.batch_size, player].copy()).to(self.inference_dtype)
                     params = self.reader.state_dict(flat)
                     raw = torch.vmap(lambda weights: torch.func.functional_call(
                         self.network, weights, (inputs,)))(params).numpy().astype(np.float64)

@@ -20,15 +20,18 @@ from .sd_cfr_disk import DiskBehaviouralPolicy
 class BatchedDiskBehaviouralPolicy(DiskBehaviouralPolicy):
     """All-model own-reach mixture, batched over models AND queried hands.
 
-    Memory is bounded by model/input batching, not archive length. Float32
-    neural inference and float64 regret matching/reach accumulation match the
+    Memory is bounded by model/input batching, not archive length. Neural
+    inference defaults to float32, with explicit float64 available for numerical
+    retries; regret matching/reach accumulation always uses float64, as in the
     scalar reference. Different GEMM shapes can introduce rounding differences;
     equivalence gates must pass before a production evaluation is authorised.
     """
 
     def __init__(self, reader, game, *, model_batch_size=128, state_batch_size=2048,
-                 cache_size=20000, device="cpu", device_cache_bytes=256 * 1024**2):
-        super().__init__(reader, game, model_batch_size=model_batch_size, cache_size=cache_size)
+                 cache_size=20000, device="cpu", device_cache_bytes=256 * 1024**2,
+                 inference_precision="float32"):
+        super().__init__(reader, game, model_batch_size=model_batch_size, cache_size=cache_size,
+                         inference_precision=inference_precision)
         if device not in ("cpu", "cuda"):
             raise ValueError("Use explicit cpu or cuda; no automatic precision/device change")
         if device == "cuda" and not torch.cuda.is_available():
@@ -58,7 +61,8 @@ class BatchedDiskBehaviouralPolicy(DiskBehaviouralPolicy):
             self._device_weights.move_to_end(key)
             return self._device_weights[key]
         array = self.reader.chunk(chunk_index)
-        value = torch.from_numpy(array[start:start + self.batch_size, player].copy()).to(self.device)
+        value = torch.from_numpy(array[start:start + self.batch_size, player].copy()).to(
+            device=self.device, dtype=self.inference_dtype)
         size = value.numel() * value.element_size()
         if self.device.type == "cuda" and size <= self.device_cache_bytes:
             while self._device_weights and self._device_weight_bytes + size > self.device_cache_bytes:
@@ -144,7 +148,7 @@ class BatchedDiskBehaviouralPolicy(DiskBehaviouralPolicy):
         numerator = np.zeros((len(states), n_actions), dtype=np.float64)
         if not rows:
             return np.ones(len(states), dtype=np.float64), numerator
-        inputs = torch.from_numpy(np.stack(rows)).to(self.device)
+        inputs = torch.from_numpy(np.stack(rows)).to(device=self.device, dtype=self.inference_dtype)
         mask = np.stack(masks)
         uniform = mask / mask.sum(axis=-1, keepdims=True)
         # History layout is invariant across all model chunks. Build integer

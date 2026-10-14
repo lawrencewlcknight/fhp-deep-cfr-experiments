@@ -88,6 +88,44 @@ overhead beyond the 48 active hours. Total elapsed completion includes startup
 and evaluation; 48 hours is not the total job duration. No local smoke is needed
 before a normal cloud launch. A local smoke is available with `smoke-local`.
 
+## Replace an old controller without interrupting training
+
+`gcp/exp6_finish_no_lbr.py` prepares a small replacement controller for an
+already-running original 48-hour training job. Stop **only the old controller**
+first; do not cancel the separate `-train` job. The helper never submits,
+restarts, modifies or cancels training. It locks onto the original job's UID,
+waits for `SUCCEEDED`, verifies all three 48-hour success markers and final
+training-state manifests, then runs **aggregate → profile → evaluate**.
+Any failed stage prevents its successors from starting.
+
+LBR is explicitly disabled. All rule-agent and later-versus-earlier matches
+are retained; evaluation outputs go to `evaluation_no_lbr/`, training analysis
+to `analysis/`. All playable checkpoints and final resumable states remain
+untouched. Ordinary `evaluate-only` is not a replacement for this workflow:
+it starts immediately and skips aggregation.
+
+Generate the configuration using the original run ID, its verified training
+job UID, and a full **already-pushed optional-LBR evaluator** commit:
+
+```bash
+python3 gcp/exp6_finish_no_lbr.py \
+  --project "$PROJECT_ID" --region "$REGION" --bucket "$BUCKET" \
+  --service-account "$SA_EMAIL" --repo-ref "$REPO_REF" \
+  --run-id "$RUN_ID" --train-uid "$TRAIN_UID" --eval-max-hours 36 \
+  --output "cloud_outputs/$RUN_ID/recovery_controller_no_lbr.json"
+
+gcloud batch jobs submit "$RUN_ID-controller-nolbr" \
+  --project "$PROJECT_ID" --location "$REGION" \
+  --config "cloud_outputs/$RUN_ID/recovery_controller_no_lbr.json"
+```
+
+The recovery body is embedded in the Batch configuration, so this helper
+itself does not have to be present at the pinned evaluator commit. It uses
+the shared controller's existing job builders on the cloud VM. A fixed
+`-nolbr` suffix prevents accidentally submitting duplicate recovery jobs;
+investigate any existing same-name jobs before attempting another recovery.
+Once submitted, this workflow does not depend on an open laptop.
+
 ## Continue later without restarting learning
 
 Use a **new** destination run ID and the original saved code revision. This

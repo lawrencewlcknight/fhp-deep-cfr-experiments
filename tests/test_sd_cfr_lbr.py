@@ -83,6 +83,28 @@ def test_batched_probabilities_and_telescoping_reach(tmp_path, structured):
 
 
 @pytest.mark.parametrize("structured", [False, True])
+def test_explicit_double_precision_preserves_inputs_and_batch_invariance(tmp_path, structured):
+    game, reader = fixture_archive(tmp_path / "archive", structured)
+    scalar = DiskBehaviouralPolicy(reader, game, model_batch_size=2, inference_precision="float64")
+    states = [state_from(game, history) for history in HISTORIES]
+    original = reader.chunk(0).copy()
+    for size in (1, 2, 1024):
+        batch = BatchedDiskBehaviouralPolicy(reader, game, model_batch_size=2, state_batch_size=size,
+                                            inference_precision="float64")
+        assert next(batch.network.parameters()).dtype == torch.float64
+        for player in (0, 1):
+            selected = [s for s in states if s.current_player() == player]
+            _, actual = batch.batch_reach_and_probabilities(selected, player)
+            for s, row in zip(selected, actual):
+                raw = scalar.action_probabilities(s, player)
+                np.testing.assert_allclose(row, [raw.get(a, 0.) for a in range(3)], atol=1e-12, rtol=1e-12)
+    np.testing.assert_array_equal(original, reader.chunk(0))
+    assert DiskBehaviouralPolicy(reader, game).inference_precision == "float32"
+    with pytest.raises(ValueError, match="precision"):
+        DiskBehaviouralPolicy(reader, game, inference_precision="float16")
+
+
+@pytest.mark.parametrize("structured", [False, True])
 def test_full_ranges_folds_equity_and_actions_match_shared_lbr(tmp_path, structured):
     game, reader = fixture_archive(tmp_path / "archive", structured)
     config = LBRConfig(seed=21760922, preflop_rollout_samples=32)
