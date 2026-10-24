@@ -317,6 +317,8 @@ def main(*, experiment=DEFAULT_EXPERIMENT):
     if device not in {"cpu", "cuda"} or not 1 <= workers <= (4 if device == "cuda" else 8):
         parser.error("EVAL_WORKERS: 1..8 for CPU, 1..4 sharing the evaluation GPU")
     if args.resume_run_id:
+        if experiment.get("fresh_only"):
+            parser.error("This experiment requires fresh training, not continuation")
         if (not experiment.get("final_training_state")
                 or not re.fullmatch(r"[a-z][a-z0-9-]{1,34}", args.resume_run_id)
                 or args.resume_run_id == args.run_id or args.additional_hours not in range(6, 49, 6)):
@@ -328,8 +330,11 @@ def main(*, experiment=DEFAULT_EXPERIMENT):
         args.profile_only = True
     if args.action in {"evaluate-only", "profile-only"} or args.profile_only:
         args.start_stage = "profile"
+    stages_available = tuple(experiment.get("stages", STAGES))
+    if args.start_stage not in stages_available:
+        parser.error("This experiment defers evaluation; use its separate evaluation entry point")
     if args.action == "dry-run":
-        print(json.dumps({stage: build_job(args, stage) for stage in ("controller",) + STAGES}, indent=2))
+        print(json.dumps({stage: build_job(args, stage) for stage in ("controller",) + stages_available}, indent=2))
         return
     if args.action == "status":
         cloud(args, "batch", "jobs", "list", "--location", args.region,
@@ -351,7 +356,7 @@ def main(*, experiment=DEFAULT_EXPERIMENT):
         return
     # Controller identity must have child-job creation + service-account use.
     cloud(args, "batch", "jobs", "list", "--location", args.region, "--limit=1")
-    stages = ("profile",) if args.profile_only else STAGES[STAGES.index(args.start_stage):]
+    stages = ("profile",) if args.profile_only else stages_available[stages_available.index(args.start_stage):]
     tag = "-" + time.strftime("%H%M%S", time.gmtime()) if args.start_stage == "profile" else ""
     for stage in stages:
         wait(args, submit(args, stage, retry_tag=tag))

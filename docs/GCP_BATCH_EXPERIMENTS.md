@@ -101,3 +101,9 @@ gcloud storage rsync --recursive "$BUCKET/$RUN_ID/outputs/$RUN_ID" "outputs/down
 Retain the run ID. Reports, validation checks, timings and charts are uploaded;
 temporary replay and optimiser comparison payloads are not retained. No model
 or training configuration is promoted automatically from a timing result.
+
+## Experiment 8: rich AE, three seeds, 48 active hours
+
+Use `gcp/run_exp8_sd_cfr_rich_ae_48h.sh dry-run` to inspect the smoke/train/aggregate
+plan, then `run` with a pushed `REPO_REF`. No match league is launched. See
+[the frozen contract](../experiments/fhp/exp8_sd_cfr_rich_ae_48h/README.md).

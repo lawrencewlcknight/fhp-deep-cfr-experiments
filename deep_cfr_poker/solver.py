@@ -226,7 +226,10 @@ class DeepCFRSolver(policy.Policy):
         self._advantage_network_train_steps = int(advantage_network_train_steps)
         self._num_players = game.num_players()
         self._root_node = self._game.new_initial_state()
-        self._embedding_size = len(self._information_state(self._root_node, 0))
+        # Encoders with hand descriptors cannot encode an undealt root.
+        self._embedding_size = getattr(getattr(self, "feature_encoder", None), "policy_size", None)
+        if self._embedding_size is None:
+            self._embedding_size = len(self._information_state(self._root_node, 0))
         self._num_iterations = int(num_iterations)
         self._num_traversals = int(num_traversals)
         self._reinitialize_advantage_networks = bool(reinitialize_advantage_networks)

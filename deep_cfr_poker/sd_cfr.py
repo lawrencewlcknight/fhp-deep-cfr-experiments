@@ -182,7 +182,8 @@ class SDCFRArchive:
     def validate_game(self, game) -> None:
         """Reject archives with incompatible input, action or game contracts."""
         dimensions = (game.num_players(), game.num_distinct_actions(),
-                      len(self.information_state(game.new_initial_state(), 0)))
+                      (self.feature_encoder.policy_size if hasattr(self.feature_encoder, "policy_size") else
+                       len(self.information_state(game.new_initial_state(), 0))))
         if dimensions != (self.num_players, self.num_actions, self.embedding_size):
             raise ValueError("SD-CFR archive dimensions do not match the game")
         expected = self.metadata.get("game_string")

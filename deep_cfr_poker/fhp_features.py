@@ -149,6 +149,9 @@ class FHPFeatureEncoder:
 def encoder_from_metadata(metadata):
     if metadata is None:
         return None
+    if isinstance(metadata, dict) and metadata.get("id") == "fhp_hand_board_strategic_ae_v1":
+        from .rich_ae import encoder_from_metadata as rich_encoder
+        return rich_encoder(metadata)
     encoder = FHPFeatureEncoder()
     if metadata != encoder.metadata():
         raise ValueError("Unknown or incompatible SD-CFR feature encoder metadata")

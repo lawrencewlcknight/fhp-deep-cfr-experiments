@@ -29,3 +29,6 @@ target-version = "py39"
 [tool.ruff.lint]
 select = ["E", "F", "I", "W"]
 ignore = ["E501"]  # line length is enforced by formatter, not lint
+
+[tool.setuptools.package-data]
+"deep_cfr_poker.rich_ae" = ["provenance.json", "README.md"]

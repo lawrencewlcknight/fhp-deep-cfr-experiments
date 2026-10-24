@@ -35,14 +35,18 @@ def _canonical(value):
     return json.loads(json.dumps(value))
 
 
-def implementation_hash():
+def implementation_hash(feature_encoder_id=None):
     root = Path(__file__).parent
     names = ("solver.py", "single_solver.py", "sd_cfr.py", "sd_cfr_optimised.py",
              "sd_cfr_structured.py", "sd_cfr_parallel.py", "sd_cfr_disk.py",
              "sd_cfr_training_state.py", "replay.py", "networks.py", "fhp_features.py",
              "parallel_utils.py", "game.py", "seeding.py")
-    return hashlib.sha256(json.dumps({name: sha256(root / name) for name in names},
-                                    sort_keys=True).encode()).hexdigest()
+    hashes = {name: sha256(root / name) for name in names}
+    if feature_encoder_id is not None:
+        from .rich_ae import provenance
+        hashes["rich_ae"] = provenance()
+        hashes["sd_cfr_rich_ae.py"] = sha256(root / "sd_cfr_rich_ae.py")
+    return hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
 
 
 def runtime_contract():
@@ -121,7 +125,7 @@ def save_training_state(solver, worker_root, checkpoint_path, *, config, executi
         buffers.append(meta)
     manifest = dict(format=FORMAT, status="complete", config=_canonical(config),
                     execution=_canonical(execution), runtime=runtime_contract(),
-                    implementation_sha256=implementation_hash(),
+                    implementation_sha256=implementation_hash(config.get("feature_encoder_id")),
                     seed=context["seed"], smoke=context["smoke"], hours=context["hours"],
                     active_seconds=context["active_seconds"],
                     next_iteration=solver._iteration, nodes_touched=solver._nodes_touched,
@@ -143,7 +147,7 @@ def inspect_training_state(path, *, expected_config=None, expected_execution=Non
         raise ValueError("Not a complete resumable SD-CFR training state")
     if path.parent.name != "training_state":
         raise ValueError("Keep training_state/ and archive/ adjacent within the worker")
-    if manifest["implementation_sha256"] != implementation_hash():
+    if manifest["implementation_sha256"] != implementation_hash(manifest["config"].get("feature_encoder_id")):
         raise ValueError("Training implementation differs; use the same saved code revision")
     if manifest["runtime"] != runtime_contract():
         raise ValueError("Training runtime differs; use the saved Python/library versions and threads")

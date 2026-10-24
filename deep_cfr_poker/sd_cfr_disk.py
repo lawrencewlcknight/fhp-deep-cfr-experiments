@@ -125,7 +125,10 @@ class DiskArchiveReader:
             raise ValueError("SD-CFR checkpoint game mismatch")
         from .fhp_features import encoder_from_metadata
         self.feature_encoder = encoder_from_metadata(c.get("metadata", {}).get("feature_encoder"))
-        if c["embedding_size"] != len(self.information_state(game.new_initial_state(), 0)):
+        expected_size = getattr(self.feature_encoder, "policy_size", None)
+        if expected_size is None:
+            expected_size = len(self.information_state(game.new_initial_state(), 0))
+        if c["embedding_size"] != expected_size:
             raise ValueError("SD-CFR archive input representation/dimensions mismatch")
         self.count = int(c["completed_iterations"])
         self.width = sum(row["size"] for row in c["layout"])

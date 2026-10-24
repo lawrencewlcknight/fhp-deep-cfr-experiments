@@ -206,3 +206,10 @@ pytest
 Exact full-tree exploitability and policy enumeration are disabled for normal
 FHP training because the game tree is too large. Experiment checkpoints should
 be saved for sampled head-to-head evaluation.
+
+## Experiment 8: rich AE matched-input confirmation
+
+Three fresh 48-active-hour SD-CFR runs (seeds 0/1/2), using the exact
+UCV Experiment 38 AE features and the selected Experiment 6 learning recipe.
+UCV is reused as a historical reference. See the [experiment contract and launch
+instructions](experiments/fhp/exp8_sd_cfr_rich_ae_48h/README.md).

@@ -47,13 +47,24 @@ class StructuredAdvantageReservoirBuffer(PackedAdvantageReservoirBuffer):
 class StructuredSingleDeepCFRSolver(OptimisedSingleDeepCFRSolver):
     packed_buffer_class = StructuredAdvantageReservoirBuffer
 
-    def __init__(self, game=None, *, metadata=None, **kwargs):
+    def __init__(self, game=None, *, metadata=None, feature_encoder_id=None, **kwargs):
         game = load_fhp_game() if game is None else game
         if str(game) != str(load_fhp_game()):
             raise ValueError("The structured encoder is specific to the frozen FHP game")
-        self.feature_encoder = FHPFeatureEncoder()
+        if feature_encoder_id is None:
+            self.feature_encoder = FHPFeatureEncoder()
+        else:
+            from .rich_ae import ENCODER_ID, make_encoder
+            from .sd_cfr_rich_ae import RichAEAdvantageReservoirBuffer
+            if feature_encoder_id != ENCODER_ID:
+                raise ValueError("Unsupported structured training encoder")
+            self.feature_encoder = make_encoder()
+            self.packed_buffer_class = RichAEAdvantageReservoirBuffer
         super().__init__(game, metadata={**dict(metadata or {}),
                                        "feature_encoder": self.feature_encoder.metadata()}, **kwargs)
+        if feature_encoder_id is not None:
+            # Actor replicas and resumed learners must reconstruct the same input.
+            self.archive.metadata["solver_config"]["feature_encoder_id"] = feature_encoder_id
         self.archive.metadata["execution_optimisations"].update(
             packed_binary_replay=False,
             packed_structured_replay=isinstance(self._advantage_memories[0], StructuredAdvantageReservoirBuffer))
