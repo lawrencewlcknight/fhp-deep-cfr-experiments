@@ -1,0 +1,138 @@
+{
+  "algorithm": "sd",
+  "base_seed": 642048,
+  "experiment_id": 9,
+  "family_confidence": 0.975,
+  "legacy_evaluation_id": 42,
+  "package": "exp9_sd_cfr_representation_48h",
+  "pairs_per_cell": 100000,
+  "repository_url": "https://github.com/lawrencewlcknight/fhp-deep-cfr-experiments.git",
+  "shard_pairs": 5000,
+  "shared_builder_sha256": "b10f30be20db358ba4dcc32fe2c144e0428e7bd5855dbf3bdfa960f0d4bd9c88",
+  "shared_evaluator_ref": "b6eabbeeeca6d8ae8f07f383a5296492c2cd2376",
+  "shared_evaluator_url": "https://github.com/lawrencewlcknight/fhp-ucv-escher-experiments.git",
+  "source_pins": {
+    "original": {
+      "config_sha256": "4e7993aa32d755d9b3f69140c257b3ffc2ee03a48187aa43dd3be760172fc576",
+      "feature_encoder": {
+        "betting_encoding": "two_rounds_five_slots_fold_call_raise_one_hot",
+        "card_order": "channel_suit_rank",
+        "full_state_layout": {
+          "card_size": 156,
+          "name": "critic_full_state",
+          "total_size": 263
+        },
+        "id": "fhp_lossless_suit_canonical_v1",
+        "lossless_modulo_suit_symmetry": true,
+        "policy_layout": {
+          "card_size": 104,
+          "name": "player_information_state",
+          "total_size": 183
+        },
+        "version": 1
+      },
+      "metadata": {
+        "0": {
+          "SUCCESS.json": "68f8d21750ec01b6838b7269251983c61212f5bfc1855df89c7aa14e4eaf6688",
+          "checkpoint_manifest.json": "7a40b3015e56bc55cd589e1f4b17de3748188ff05c86ff43af5dd287b90d7b9a",
+          "run_manifest.json": "4e81d3841f30a876498a8197a70ab68d13a617da20bb128eb29913d00fe960d5"
+        },
+        "1": {
+          "SUCCESS.json": "b395c40e16102985494f5f6b349f041648095482dfd5a5bf900a929e09de8bdb",
+          "checkpoint_manifest.json": "576cf4ce2847aeb888c624574abcaa4487018dad43c8f08957c12b1a225dbd1a",
+          "run_manifest.json": "84e9bc8996e648387d6de0323700e8d695f8e692f48c6e1dc0642b5798e931e3"
+        },
+        "2": {
+          "SUCCESS.json": "68adf7b68c95e54b5815dcbc10afd006388e102e4cf606b8cd4d38fd2953c25b",
+          "checkpoint_manifest.json": "f9e91ac13ed34fd0fa46c8ed89788d947a43319e172d749027796dbc5e6e3e2e",
+          "run_manifest.json": "53dea28bd684343459cf7a0c6e28b25692d6d626e52e62eb4111aa7b9e137dad"
+        }
+      },
+      "run_id": "sdcfr6-48h-20261002-161544",
+      "source_commit": "bb689252d6b322adb3de6102d095a49c3ed87250",
+      "source_names": [
+        "exp6_sd_cfr_parallel_48h",
+        "parallel_structured_uniform_sd_cfr_48h"
+      ]
+    },
+    "rich": {
+      "config_sha256": "9b06407a3a010ca7b6450783843dd293f6092c087f17d1d0df2d861b9a2e73bd",
+      "feature_encoder": {
+        "additive_features": [
+          "available",
+          "win_probability",
+          "tie_probability",
+          "loss_probability",
+          "equity",
+          "unbeatable",
+          "pot_bb",
+          "call_cost_bb",
+          "pot_odds",
+          "raises_remaining_fraction",
+          "acts_last",
+          "next_to_act",
+          "call_closes_final_round",
+          "equity_minus_pot_odds",
+          "equity_times_pot_odds",
+          "equity_times_closes",
+          "equity_times_raises",
+          "equity_times_position"
+        ],
+        "base_encoder_id": "fhp_lossless_hand_board_v2",
+        "base_full_state_prefix_size": 323,
+        "base_policy_prefix_size": 213,
+        "betting_encoding": "two_rounds_five_slots_fold_call_raise_one_hot",
+        "blocker_reference": "1176 board-compatible holdings before own-card removal; 1081 afterwards",
+        "board_table_cache_entries_per_process": 64,
+        "card_order": "channel_suit_rank",
+        "classes": [],
+        "feature_package": "AE",
+        "full_state_extra_order": "player0_then_player1; own-plus-public-only per perspective",
+        "full_state_layout": {
+          "card_size": 156,
+          "name": "strategic_AE_critic_v1",
+          "total_size": 359
+        },
+        "grouping": "unchanged exact canonical information sets; no lossy buckets",
+        "id": "fhp_hand_board_strategic_ae_v1",
+        "lossless_modulo_suit_symmetry": true,
+        "opponent_prior": "uniform legal holdings, NOT action-conditioned or actual hidden cards",
+        "policy_layout": {
+          "card_size": 104,
+          "name": "strategic_AE_player_v1",
+          "total_size": 231
+        },
+        "unavailable_features": "zero; availability indicator distinguishes missing from zero strength",
+        "version": 1
+      },
+      "metadata": {
+        "0": {
+          "SUCCESS.json": "3d0ca2152d9f9381c0f18fecfb6f435c965f07d46ea562ac247d1c169395b24b",
+          "checkpoint_manifest.json": "0eded9994c19b741e379671c61bf16c340174fa680e0d55f44d7dcdc1c453bb7",
+          "run_manifest.json": "f039f7225fed495c7c691be3838f7cb13d2bf18ad3fb8153f3e7a837ce41442c"
+        },
+        "1": {
+          "SUCCESS.json": "2ed51ce0d0169945b34beff8c594a62ae1a738109f6b71fd0824ad35b28369f1",
+          "checkpoint_manifest.json": "1641936eb1d9bb921f04e57f5fb2a1b6e453d624884db53acafad280009fa215",
+          "run_manifest.json": "b1131c944dd80f34fc570fe48e83fbacd25cf3321b81c05075e903cbe2c6de28"
+        },
+        "2": {
+          "SUCCESS.json": "1ac0620e00be7ec4253752c9546b2183010cdc4657d0e8a5111864d54e800a72",
+          "checkpoint_manifest.json": "29efdbe975512abf6ef974f7002ab161a2bfd990c8ff2497ead2cce884067e75",
+          "run_manifest.json": "d231ed35298e36d4843869feab4b489374ec6f3d6e4b211d7446478bd331fbf2"
+        }
+      },
+      "run_id": "sd8-rich48-20261101-234234",
+      "source_commit": "ac56342ae92824e06b206dd909a99c897529e373",
+      "source_names": [
+        "exp8_sd_cfr_rich_ae_48h",
+        "rich_ae_uniform_sd_cfr_48h"
+      ]
+    }
+  },
+  "training_seeds": [
+    0,
+    1,
+    2
+  ]
+}
