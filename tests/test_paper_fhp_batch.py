@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import io
 import json
+import shlex
 import subprocess
 import sys
 import tarfile
@@ -208,3 +209,118 @@ def test_resume_identity_check_refuses_changed_source(tmp_path):
                             capture_output=True, text=True)
     assert result.returncode != 0
     assert "Resume source identity changed: source_archive_sha256" in result.stderr
+
+
+def cloud_source_metadata(args):
+    script = build_job(args)["taskGroups"][0]["taskSpec"]["runnables"][0]["script"]["text"]
+    command = next(line for line in script.splitlines() if line.startswith('python - "$SOURCE_SEED"'))
+    return json.loads(shlex.split(command)[3])
+
+
+def test_default_and_legacy_arguments_omit_optional_source_metadata():
+    args = arguments()
+    assert args.reference_environment_uri is None
+    assert "reference_environment_uri" not in cloud_source_metadata(args)
+    assert "cohort" not in cloud_source_metadata(args)
+    assert "reference_environment_requirements.txt" not in script_for()
+    del args.reference_environment_uri
+    assert build_job(args) == build_job(arguments())
+
+
+@pytest.mark.parametrize("uri", ["", "gs://bucket", "gs://bucket/", "https://example/lock.txt",
+                               "gs://bucket/lock file.txt"])
+def test_reference_environment_requires_a_gcs_object_uri(uri):
+    with pytest.raises(ValueError, match="reference-environment-uri"):
+        build_job(arguments("--reference-environment-uri", uri))
+
+
+def test_reference_environment_and_cohort_are_recorded_without_overriding_source():
+    uri = "gs://example/original/seed_1234/environment_requirements.txt"
+    args = arguments("--reference-environment-uri", uri, archive=True)
+    args.cohort_metadata = {"experiment_id": 12, "original_experiment_id": 10,
+                            "seeds": [2025, 31415, 27182, 16180]}
+    source = cloud_source_metadata(args)
+    assert source["experiment"] == 10
+    assert source["source_archive_sha256"] == "b" * 64
+    assert source["reference_environment_uri"] == uri
+    assert source["cohort"] == args.cohort_metadata
+    args.cohort_metadata = "invalid"
+    with pytest.raises(ValueError, match="dictionary"):
+        build_job(args)
+
+
+@pytest.mark.parametrize("resume", [False, True])
+@pytest.mark.parametrize("reference", [False, True])
+def test_dependency_install_uses_correct_lock_and_records_reference(tmp_path, resume, reference):
+    uri = "gs://example/original/seed_1234/environment_requirements.txt"
+    flags = ["--resume"] if resume else []
+    if reference:
+        flags += ["--reference-environment-uri", uri]
+    script = script_for(*flags)
+    subprocess.run(["bash", "-n"], input=script, text=True, check=True)
+    install = script.split("python -m pip install --upgrade", 1)[1]
+    install = "python -m pip install --upgrade" + install.split(
+        'python -m pip install --no-cache-dir --no-build-isolation --no-deps -e', 1)[0]
+    output = tmp_path / "output"
+    output.mkdir()
+    own_lock = output / "environment_requirements.txt"
+    own_lock.write_text("own_saved_package==1\n")
+    original_lock = tmp_path / "original.txt"
+    original_lock.write_text("torch==2.7.0+cpu\nnumpy==1.26.4\n")
+    pip_log, cloud_log = tmp_path / "pip.log", tmp_path / "cloud.log"
+    harness = """set -Eeuo pipefail
+OUTPUT_DIR=$1
+REPOSITORY=$2
+REFERENCE_LOCK=$3
+PYTHON_BIN=$4
+PIP_LOG=$5
+CLOUD_LOG=$6
+python() {
+  if [[ "$1" = -m && "$2" = pip ]]; then
+    printf '%s\\n' "$*" >> "$PIP_LOG"
+  else
+    "$PYTHON_BIN" "$@"
+  fi
+}
+gcloud() {
+  printf '%s\\n' "$*" >> "$CLOUD_LOG"
+  cp "$REFERENCE_LOCK" "$4"
+}
+""" + install
+    subprocess.run(["bash", "-c", harness, "install-test", str(output), str(tmp_path / "repo"),
+                    str(original_lock), sys.executable, str(pip_log), str(cloud_log)], check=True)
+    installs = pip_log.read_text()
+    if resume:
+        assert f'-r {own_lock}' in installs
+        assert "reference_environment_requirements.txt" not in installs
+        assert "--extra-index-url https://download.pytorch.org/whl/cpu" in installs
+    elif reference:
+        copied = output / "reference_environment_requirements.txt"
+        assert copied.read_bytes() == original_lock.read_bytes()
+        assert f'-r {copied}' in installs
+        assert "--extra-index-url https://download.pytorch.org/whl/cpu" in installs
+        assert json.loads((output / "reference_environment.json").read_text()) == {
+            "uri": uri, "sha256": hashlib.sha256(original_lock.read_bytes()).hexdigest()}
+    else:
+        assert f'-r {tmp_path / "repo/requirements.txt"}' in installs
+    assert cloud_log.exists() == (reference and not resume)
+    assert (output / "reference_environment.json").exists() == (reference and not resume)
+    assert own_lock.read_text() == "own_saved_package==1\n"
+
+
+@pytest.mark.parametrize("key", ["reference_environment_uri", "cohort"])
+def test_resume_rejects_changed_optional_identity_and_accepts_legacy_missing_keys(tmp_path, key):
+    script = script_for("--resume", archive=True)
+    code = script.split("<<'RESUME_PY'\n", 1)[1].split("\nRESUME_PY", 1)[0]
+    original = {"experiment": 10, "seed": 1234, "source_mode": "archive",
+                "git_commit": None, "source_archive_sha256": "b" * 64}
+    saved, current = tmp_path / "saved.json", tmp_path / "current.json"
+    saved.write_text(json.dumps(original))
+    current.write_text(json.dumps({**original, "reference_environment_uri": None, "cohort": None}))
+    subprocess.run([sys.executable, "-c", code, str(saved), str(current)], check=True)
+    value = "gs://example/original/lock.txt" if key == "reference_environment_uri" else {"experiment_id": 12}
+    current.write_text(json.dumps({**original, key: value}))
+    result = subprocess.run([sys.executable, "-c", code, str(saved), str(current)],
+                            capture_output=True, text=True)
+    assert result.returncode != 0
+    assert f"Resume source identity changed: {key}" in result.stderr

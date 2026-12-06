@@ -129,6 +129,12 @@ directory; its status is not completion of the 72-hour study.
 
 ## Cloud execution
 
+The [Experiment 12 extension](../deep_cfr_paper_fhp_72h_additional_seeds/README.md)
+adds the four remaining comparison seeds using this original trainer and source
+archive. Its launcher excludes seed 1234 and preserves this protocol, so the
+original run can be combined with the four additional independent runs.
+
+
 The generator writes JSON only. The default is **one standard-provisioned
 `n2-highmem-8` VM** for seed 1234: eight vCPUs, 64 GB memory, and a 200 GB balanced
 persistent boot disk. The 168-hour task timeout allows overhead around the

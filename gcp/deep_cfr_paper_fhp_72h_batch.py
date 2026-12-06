@@ -53,6 +53,15 @@ def validate_args(args) -> None:
             raise ValueError("an archive requires --source-archive-sha256 with all 64 hexadecimal digits")
     elif args.source_archive_sha256:
         raise ValueError("--source-archive-sha256 requires --source-archive-uri")
+    reference_environment_uri = getattr(args, "reference_environment_uri", None)
+    if reference_environment_uri is not None and (
+        not _gcs_uri(reference_environment_uri)
+        or not reference_environment_uri[5:].partition("/")[2]
+    ):
+        raise ValueError("--reference-environment-uri must identify an object in gs://")
+    cohort = getattr(args, "cohort_metadata", None)
+    if cohort is not None and not isinstance(cohort, dict):
+        raise ValueError("cohort_metadata must be a dictionary")
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*", args.run_id):
         raise ValueError("--run-id must contain only letters, digits, underscores and hyphens")
     if not _gcs_uri(args.bucket_root):
@@ -113,6 +122,26 @@ SOURCE_PY
 """
 
 
+def _fresh_environment_script(args) -> str:
+    uri = getattr(args, "reference_environment_uri", None)
+    if uri is None:
+        return '  python -m pip install --no-cache-dir --no-build-isolation -r "$REPOSITORY/requirements.txt"'
+    return f"""  gcloud storage cp {_q(uri)} "$OUTPUT_DIR/reference_environment_requirements.txt"
+  test -s "$OUTPUT_DIR/reference_environment_requirements.txt"
+  python - "$OUTPUT_DIR/reference_environment_requirements.txt" {_q(uri)} > "$OUTPUT_DIR/reference_environment.json" <<'ENVIRONMENT_PY'
+import hashlib
+import json
+import pathlib
+import sys
+print(json.dumps({{"uri": sys.argv[2], "sha256": hashlib.sha256(
+    pathlib.Path(sys.argv[1]).read_bytes()).hexdigest()}}, indent=2, sort_keys=True))
+ENVIRONMENT_PY
+  python -m pip install --no-cache-dir --no-build-isolation \\
+    --extra-index-url https://download.pytorch.org/whl/cpu \\
+    -r "$OUTPUT_DIR/reference_environment_requirements.txt"
+"""
+
+
 def _script(args) -> str:
     seeds = " ".join(str(seed) for seed in args.seeds)
     hours = 0.00001 if args.kind == "smoke" else args.training_hours
@@ -127,6 +156,12 @@ def _script(args) -> str:
               "source_archive_uri": args.source_archive_uri,
               "source_archive_sha256": (args.source_archive_sha256.lower()
                                           if args.source_archive_sha256 else None)}
+    reference_environment_uri = getattr(args, "reference_environment_uri", None)
+    if reference_environment_uri is not None:
+        source["reference_environment_uri"] = reference_environment_uri
+    cohort = getattr(args, "cohort_metadata", None)
+    if cohort is not None:
+        source["cohort"] = cohort
     source_json = json.dumps(source, sort_keys=True)
     # Synchronous uploads cannot race checkpoint replacement by a running writer.
     return f"""#!/usr/bin/env bash
@@ -186,7 +221,8 @@ with open(sys.argv[1]) as handle:
     saved = json.load(handle)
 with open(sys.argv[2]) as handle:
     current = json.load(handle)
-for key in ("experiment", "seed", "source_mode", "git_commit", "source_archive_sha256"):
+for key in ("experiment", "seed", "source_mode", "git_commit", "source_archive_sha256",
+            "reference_environment_uri", "cohort"):
     if saved.get(key) != current.get(key):
         raise SystemExit("Resume source identity changed: " + key)
 RESUME_PY
@@ -219,7 +255,7 @@ if [[ {1 if args.resume else 0} = 1 ]]; then
     --extra-index-url https://download.pytorch.org/whl/cpu \\
     -r "$OUTPUT_DIR/environment_requirements.txt"
 else
-  python -m pip install --no-cache-dir --no-build-isolation -r "$REPOSITORY/requirements.txt"
+{_fresh_environment_script(args)}
 fi
 python -m pip install --no-cache-dir --no-build-isolation --no-deps -e "$REPOSITORY"
 python -m pip check
@@ -270,6 +306,8 @@ def make_parser() -> argparse.ArgumentParser:
     source.add_argument("--repo-ref", help="Full committed and pushed 40-character Git SHA")
     source.add_argument("--source-archive-uri", help="GCS source tar archive, with repository files at its root")
     parser.add_argument("--source-archive-sha256", help="Required SHA256 of the exact source archive bytes")
+    parser.add_argument("--reference-environment-uri",
+                        help="GCS dependency lock from the original run, used for fresh initialization")
     parser.add_argument("--repo-url", default=REPO_URL)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--bucket-root", default=BUCKET_ROOT)

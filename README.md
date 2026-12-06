@@ -1,5 +1,14 @@
 # FHP Deep CFR Experiments
 
+## Four-seed Deep CFR extension (Experiment 12)
+
+The [additional-seed experiment](experiments/fhp/deep_cfr_paper_fhp_72h_additional_seeds/README.md)
+adds seeds **2025, 31415, 27182 and 16180** to Experiment 10's existing seed 1234.
+Each new learner trains from scratch for 72 active hours using the original
+source archive, recorded package versions, learning settings and evaluation
+schedule. The dedicated batch generator defaults to four `n2-highmem-8` VMs
+and excludes seed 1234. It writes a job specification without submitting it.
+
 ## Author-configured SD-CFR reference (Experiment 11)
 
 The new [72-hour reference experiment](experiments/fhp/single_deep_cfr_steinberger_reference_72h/README.md)
