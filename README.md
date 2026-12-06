@@ -213,3 +213,10 @@ Three fresh 48-active-hour SD-CFR runs (seeds 0/1/2), using the exact
 UCV Experiment 38 AE features and the selected Experiment 6 learning recipe.
 UCV is reused as a historical reference. See the [experiment contract and launch
 instructions](experiments/fhp/exp8_sd_cfr_rich_ae_48h/README.md).
+
+## Paper-configured conventional Deep CFR reference
+
+[Experiment 10](experiments/fhp/deep_cfr_paper_fhp_72h/README.md) runs the
+published FHP recipe for 72 active hours, matching Leduc Experiment 31,
+with resumable training state and checkpoint comparisons. It is separate
+from the SD-CFR experiments and records the remaining replication assumptions.
