@@ -1,5 +1,20 @@
 # FHP Deep CFR Experiments
 
+## Author-configured SD-CFR reference (Experiment 11)
+
+The new [72-hour reference experiment](experiments/fhp/single_deep_cfr_steinberger_reference_72h/README.md)
+transfers Steinberger's released 5-FHP learner settings to the **same three-card,
+fixed-limit FHP game used throughout this repository**. It preserves the author's
+192/64 network, twenty independent replay shards per player, fresh-network
+fitting, central gradient updates and full linearly weighted policy history.
+The game adaptation is explicit; this is not an identical 5-FHP reproduction.
+
+The default cohort contains five seeds, each on its own `n2-highmem-8` VM for
+72 active training hours. Full recovery states and immutable policy-history
+prefixes support continuation and comparisons at earlier budgets. The guide
+includes source-pinned batch generation, validation, a full-recipe pilot and
+duplicate-deal evaluation. Generating a batch file does not submit a cloud job.
+
 ## Shared policy evaluation
 
 The **Experiment 6 strategic-position audit** evaluates the full 48-hour SD-CFR
