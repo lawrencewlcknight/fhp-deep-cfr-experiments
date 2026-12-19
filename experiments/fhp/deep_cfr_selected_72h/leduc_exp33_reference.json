@@ -1,0 +1,69 @@
+{
+  "source_run": "exp33-compact36h-160c51c-r1-train",
+  "source_experiment": 33,
+  "source_seed": 1234,
+  "metadata_sha256": "cd236b47f6f48ca8658e56898cc0c128711063575fb6154072331bd38655de7d",
+  "config": {
+    "game_name": "leduc_poker",
+    "num_iterations": 50,
+    "num_traversals": 320,
+    "evaluation_interval": 25,
+    "policy_network_layers": [
+      32,
+      32
+    ],
+    "advantage_network_layers": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+    ],
+    "policy_network_type": "mlp",
+    "advantage_network_type": "residual_layer_norm_centered_advantage_mlp",
+    "learning_rate": 0.004,
+    "learning_rate_schedule": "constant",
+    "batch_size_advantage": 2048,
+    "batch_size_strategy": 1024,
+    "memory_capacity": 5000000,
+    "reinitialize_advantage_networks": false,
+    "policy_network_train_steps": 200,
+    "advantage_network_train_steps": 200,
+    "policy_network_train_every": 10,
+    "policy_training_mode": "intermittent",
+    "final_policy_network_train_steps": null,
+    "compute_exploitability": true,
+    "average_policy_value_target": -0.085606424078,
+    "exploitability_threshold": 0.05,
+    "target_processing": "standardize",
+    "target_clip_value": 1.0,
+    "target_standardize_epsilon": 1e-06,
+    "advantage_replay_sampling": "uniform",
+    "average_strategy_weighting": "uniform",
+    "priority_alpha": 1.0,
+    "priority_epsilon": 1e-06,
+    "baseline_variant_id": "composite_best_baseline",
+    "reference_architecture_variant_id": "composite_res_ln_centered_advantage_8x32",
+    "experiment_name": "deep_cfr_selected_36h",
+    "variant_id": "final_candidate_policy10_advbatch2048_memory5m_lr004",
+    "label": "Final candidate configuration",
+    "hp_family": "final_candidate",
+    "hp_value": "policy10_advbatch2048_memory5m_lr004",
+    "description": "Cumulative candidate selected from the targeted training-parameter ablations: average-policy fitting every 10 iterations, advantage minibatch 2048, replay capacity 5M, and constant learning rate 0.004, with the residual LayerNorm centred-advantage architecture, standardised targets, uniform advantage replay, and uniform average-strategy weighting retained.",
+    "replay_buffer_type": "compact"
+  },
+  "packages": {
+    "torch": "2.8.0+cpu",
+    "numpy": "1.26.4",
+    "open_spiel": "1.6.3"
+  },
+  "source_sha256": {
+    "deep_cfr_poker/networks.py": "84efbc6cf0359259a09b97c50bac3f5a9720f73ffb256cbbdcb9b24e5eeae831",
+    "deep_cfr_poker/replay.py": "a39527317d475d8fa08bce9fad98d30193dcd6fb10963b7bb0c37290677e1ce2",
+    "deep_cfr_poker/solver.py": "104cb7b70e1f675d3b548841ebc974327f8284b001d368a41256de39469bb154",
+    "experiments/leduc_poker/deep_cfr_selected_36h/config.py": "7edf2802744280c31718093fbc8c19386f461ccbd70d3031b9da1c087fdec11d"
+  }
+}

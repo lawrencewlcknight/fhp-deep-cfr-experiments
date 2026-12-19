@@ -472,9 +472,9 @@ class _CompactReservoirBuffer:
                 f"Loaded compact buffer has more elements than capacity: "
                 f"{size} > {capacity}"
             )
-        if info_states.reshape(size, -1).shape[1] != self._info_state_size:
+        if info_states.size != size * self._info_state_size:
             raise ValueError("Loaded info-state shape does not match this buffer.")
-        if targets.reshape(size, -1).shape[1] != self._target_size:
+        if targets.size != size * self._target_size:
             raise ValueError("Loaded target shape does not match this buffer.")
 
         if capacity != self._reservoir_buffer_capacity:

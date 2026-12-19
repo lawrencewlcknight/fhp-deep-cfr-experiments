@@ -3,10 +3,12 @@ from __future__ import annotations
 import random
 
 import numpy as np
+import pytest
 
 from deep_cfr_poker.replay import (
     AdvantageMemory,
     CompactAdvantageReservoirBuffer,
+    CompactStrategyReservoirBuffer,
     ReservoirBuffer,
     append_batch_to_buffer,
 )
@@ -80,3 +82,19 @@ def test_typed_batch_can_fall_back_to_python_replay():
     )
     np.testing.assert_array_equal(records[3].advantage, payload["targets"][3])
     assert records[3].iteration == 4
+
+
+@pytest.mark.parametrize("buffer_type", [CompactAdvantageReservoirBuffer, CompactStrategyReservoirBuffer])
+@pytest.mark.parametrize("legacy", [False, True])
+def test_empty_checkpoint_loads_into_populated_buffer(buffer_type, legacy):
+    source = ReservoirBuffer(7) if legacy else buffer_type(7, info_state_size=4, num_actions=3)
+    destination = buffer_type(12, info_state_size=4, num_actions=3)
+    destination.add_batch(_batch(5))
+    destination.load_state_dict(source.state_dict())
+    assert len(destination) == destination.add_calls == 0
+    assert destination.capacity == 7
+    arrays = destination.state_dict()
+    assert arrays["info_states"].shape == (0, 4)
+    assert arrays["targets"].shape == (0, 3)
+    destination.add_batch(_batch(2))
+    assert len(destination) == destination.add_calls == 2

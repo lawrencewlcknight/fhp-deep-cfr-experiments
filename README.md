@@ -199,6 +199,16 @@ exact two-player, two-round limit configuration:
 This contract is pinned in `deep_cfr_poker/game.py` and matches the existing
 FHP repository in this workspace, including its VR-Deep provenance commit.
 
+## Experiment 13: selected Leduc Deep CFR configuration, 72 hours
+
+[Experiment 13](experiments/fhp/deep_cfr_selected_72h/README.md) transfers the
+completed Leduc Experiment 33 learning configuration directly to FHP. Initially,
+seed 1234 trains for 72 solver hours, including scheduled policy fits, on the
+same `n2-highmem-8` VM size used for FHP Experiments 10/12. It retains the
+eight-layer width-32 advantage networks and two-layer width-32 policy network,
+and exports evaluated policies plus full recovery checkpoints. Four additional
+seeds are deferred until the initial result has been reviewed.
+
 ## Archived conventional Deep CFR experiment
 
 The superseded experiment is retained under
