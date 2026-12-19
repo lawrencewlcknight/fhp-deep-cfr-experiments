@@ -19,7 +19,8 @@ from gcp.deep_cfr_paper_fhp_72h_batch import _source_script, parse_seeds, _gcs_u
 from experiments.fhp.deep_cfr_selected_72h.config import SEEDS
 
 PROJECT = "praxis-citron-391817"
-REGION = "europe-west1"
+# Compute runs in the US; the existing output bucket remains in europe-west1.
+REGION = "us-central1"
 BUCKET = f"gs://{PROJECT}-fhp-deep-cfr-results"
 SERVICE_ACCOUNT = f"fhp-deep-cfr-runner@{PROJECT}.iam.gserviceaccount.com"
 MODULE = "experiments.fhp.deep_cfr_selected_72h.run"

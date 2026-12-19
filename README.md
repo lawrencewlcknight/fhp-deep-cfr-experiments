@@ -1,5 +1,10 @@
 # FHP Deep CFR Experiments
 
+Future experiments use **`us-central1` for VMs and Batch jobs** and
+**`europe-west1` for output storage**. The existing FHP output bucket is
+`gs://praxis-citron-391817-fhp-deep-cfr-results` (`europe-west1`). Historical
+job records retain the region in which each job was actually launched.
+
 ## Four-seed Deep CFR extension (Experiment 12)
 
 The [additional-seed experiment](experiments/fhp/deep_cfr_paper_fhp_72h_additional_seeds/README.md)

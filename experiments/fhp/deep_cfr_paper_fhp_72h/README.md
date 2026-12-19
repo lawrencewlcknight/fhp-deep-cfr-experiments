@@ -153,7 +153,7 @@ paths, and saves the source identity as `cloud_source.json` in the output.
 
 ```bash
 PROJECT_ID="clever-overview-399515"
-REGION="europe-west1"
+REGION="us-central1"
 RUN_ID="fhp-deep-cfr-exp10-$(date -u '+%Y%m%d-%H%M%S')"
 
 python gcp/deep_cfr_paper_fhp_72h_batch.py \

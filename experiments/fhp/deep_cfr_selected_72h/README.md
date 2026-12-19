@@ -74,9 +74,11 @@ and 60,000 MiB Batch requests. The 168-hour task cap allows setup, persistence,
 evaluation and stopping-block overhead; it is not the training budget.
 Automatic retries are disabled.
 
-The default destination is the migrated FHP results bucket in project
-`praxis-citron-391817`, region `europe-west1`, using its existing
-`fhp-deep-cfr-runner` service account.
+Future Batch jobs and VMs default to **`us-central1`**. Outputs remain in
+`gs://praxis-citron-391817-fhp-deep-cfr-results`, a regional **`europe-west1`**
+bucket in project `praxis-citron-391817`, using the existing
+`fhp-deep-cfr-runner` service account. Compute and storage locations are separate.
+Jobs already launched in `europe-west1` retain their original location.
 
 Full recovery checkpoints contain networks, Adam states, replay records,
 reservoir counters, RNG states, clock state and output indexes. Save initially,
@@ -110,6 +112,7 @@ FHP_REMOTE="gs://praxis-citron-391817-fhp-deep-cfr-results/$FHP_RUN_ID"
 
 python3 gcp/deep_cfr_selected_fhp_72h_batch.py \
   --seeds 1234 \
+  --region us-central1 \
   --source-archive "$FHP_LOCAL/source.tar.gz" \
   --source-uri "$FHP_REMOTE/source/source.tar.gz" \
   --output-uri "$FHP_REMOTE" \
@@ -119,7 +122,7 @@ gcloud storage cp --if-generation-match=0 \
   "$FHP_LOCAL/source.tar.gz" "$FHP_LOCAL/train.json" "$FHP_REMOTE/source/"
 
 gcloud batch jobs submit "$FHP_RUN_ID" \
-  --project praxis-citron-391817 --location europe-west1 \
+  --project praxis-citron-391817 --location us-central1 \
   --config "$FHP_LOCAL/train.json"
 )
 ```

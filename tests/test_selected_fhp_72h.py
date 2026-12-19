@@ -148,6 +148,7 @@ def test_cloud_resources_single_seed_default_and_explicit_extensions(tmp_path):
     assert group["taskSpec"]["computeResource"] == {"cpuMilli": 8000, "memoryMib": 60000}
     assert group["taskSpec"]["maxRetryCount"] == 0
     assert group["taskSpec"]["maxRunDuration"] == "604800s"
+    assert job["allocationPolicy"]["location"] == {"allowedLocations": ["regions/us-central1"]}
     policy = job["allocationPolicy"]["instances"][0]["policy"]
     assert policy == dict(machineType="n2-highmem-8", provisioningModel="STANDARD",
                           bootDisk={"sizeGb": 200, "type": "pd-balanced"})
@@ -158,6 +159,9 @@ def test_cloud_resources_single_seed_default_and_explicit_extensions(tmp_path):
     assert "--max-blocks" not in script and "--smoke" not in script
     assert "--if-generation-match=0" in script
     assert "requirements-cloud.txt" in script
+    assert "REMOTE_TASK=gs://test/exp13/seed_$SOURCE_SEED" in script
+    previous_region = build_job(**kwargs, region="europe-west1")
+    assert previous_region["allocationPolicy"]["location"] == {"allowedLocations": ["regions/europe-west1"]}
     for kind in ("smoke", "pilot"):
         test_job = build_job(**kwargs, kind=kind)
         assert test_job["taskGroups"][0]["taskCount"] == 1
