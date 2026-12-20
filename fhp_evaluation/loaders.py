@@ -74,6 +74,12 @@ class LoadedCheckpointPolicy(policy.Policy):
         self.sha256 = sha256_file(self.path)
         self.payload = _load_payload(self.path)
         self.layers = _ordered_layers(self.payload["policy_state_dict"])
+        from deep_cfr_poker.fhp_features import encoder_from_metadata
+        from deep_cfr_poker.game import load_fhp_game
+        self.feature_encoder = encoder_from_metadata(self.payload.get("feature_encoder"))
+        if self.feature_encoder is not None and (str(game) != str(load_fhp_game())
+                or self.layers[0][0].shape[1] != len(self.feature_encoder.information_state(game.new_initial_state(), 0))):
+            raise ValueError("Policy feature encoder/game/input dimension mismatch")
         self.metadata = {
             key: value for key, value in self.payload.items() if key != "policy_state_dict"
         }
@@ -92,7 +98,9 @@ class LoadedCheckpointPolicy(policy.Policy):
         if not legal:
             return {}
         with torch.no_grad():
-            logits = self._logits(state.information_state_tensor(player))
+            features = (self.feature_encoder.information_state(state, player)
+                        if self.feature_encoder is not None else state.information_state_tensor(player))
+            logits = self._logits(features)
             probabilities = torch.softmax(logits[legal], dim=-1).cpu().numpy()
         if not np.isfinite(probabilities).all():
             raise RuntimeError(f"Non-finite probabilities from {self.path}")

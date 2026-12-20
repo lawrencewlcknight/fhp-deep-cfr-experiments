@@ -169,6 +169,8 @@ def save_policy_snapshot(
         "embedding_size": int(solver._embedding_size),
         "solver_config": dict(solver_config or {}),
     }
+    if hasattr(solver, "feature_encoder"):
+        payload["feature_encoder"] = solver.feature_encoder.metadata()
     torch.save(payload, path)
     _LOGGER.info("Wrote policy snapshot: %s", path)
     return path
@@ -263,6 +265,13 @@ class LoadedPolicy(osp_policy.Policy):
                 tuple(hidden_sizes),
             )
 
+        from .fhp_features import encoder_from_metadata
+        from .game import load_fhp_game
+        self._feature_encoder = encoder_from_metadata(ckpt.get("feature_encoder"))
+        if self._feature_encoder is not None and (str(game) != str(load_fhp_game())
+                or input_size != len(self._feature_encoder.information_state(game.new_initial_state(), 0))):
+            raise ValueError("Policy feature encoder/game/input dimension mismatch")
+
         self._policy_network = MLP(
             input_size=input_size,
             hidden_sizes=hidden_sizes,
@@ -308,7 +317,8 @@ class LoadedPolicy(osp_policy.Policy):
         if not legal_actions:
             return {}
         info_state_vector = np.asarray(
-            state.information_state_tensor(cur_player), dtype=np.float32
+            (self._feature_encoder.information_state(state, cur_player)
+             if self._feature_encoder is not None else state.information_state_tensor(cur_player)), dtype=np.float32
         )
         if info_state_vector.ndim == 1:
             info_state_vector = np.expand_dims(info_state_vector, axis=0)

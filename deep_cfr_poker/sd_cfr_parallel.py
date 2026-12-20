@@ -151,7 +151,7 @@ class _TraversalRows:
             raise RuntimeError("Worker row limit exceeded; refusing to discard traversal samples")
         self.features[self.used] = row.info_state
         self.iterations[self.used] = row.iteration
-        self.targets[self.used] = row.advantage
+        self.targets[self.used] = getattr(row, self.codec._target_attr)
         self.used += 1
         self.count += 1
         if self.used == self.chunk_rows:
@@ -275,18 +275,24 @@ class _ParallelSDCFR:
         # The archive records the resolved learner recipe, not the actor's tiny
         # allocation. No production hyperparameter is replaced on the driver.
         self._worker_kwargs = dict(structured=self._structured_workers,
-                                   solver_kwargs=dict(self.archive.metadata["solver_config"]),
+                                   solver_kwargs=self._parallel_solver_kwargs(),
                                    run_seed=self._parallel_run_seed,
                                    chunk_rows=int(parallel_chunk_rows),
                                    inference_cache_entries=int(parallel_inference_cache_entries),
                                    max_rows=int(parallel_max_rows_per_worker))
-        self.archive.metadata["parallel_execution"] = dict(
+        self._set_parallel_metadata(dict(
             backend=self.execution_backend, workers=self.parallel_num_workers,
             run_seed=self._parallel_run_seed, seed_scheme="seedsequence_run_iteration_player_worker_v1",
             merge_order="worker_index_then_traversal_order", worker_reservoir_sampling=False,
             weight_transport="flat_float32_v1", inference_cache_entries=int(parallel_inference_cache_entries),
-            chunk_rows=int(parallel_chunk_rows), max_rows_per_worker=int(parallel_max_rows_per_worker))
+            chunk_rows=int(parallel_chunk_rows), max_rows_per_worker=int(parallel_max_rows_per_worker)))
         self.last_parallel_collection = None
+
+    def _parallel_solver_kwargs(self):
+        return dict(self.archive.metadata["solver_config"])
+
+    def _set_parallel_metadata(self, metadata):
+        self.archive.metadata["parallel_execution"] = metadata
 
     @property
     def execution_backend(self):
@@ -372,8 +378,7 @@ class _ParallelSDCFR:
         for (index, count), row in zip(active, results, strict=True):
             self._validate_result(row, worker=index, count=count, player=player)
         for row in results:
-            for batch in row["chunks"]:
-                self.advantage_buffers[player].add_packed_batch(batch, feature_encoding=row["feature_encoding"])
+            self._merge_result(row, player=player)
         nodes = sum(row["nodes_touched"] for row in results)
         self._nodes_touched += nodes
         self.last_parallel_collection = dict(player=player, iteration=self._iteration,
@@ -382,6 +387,10 @@ class _ParallelSDCFR:
             inference_cache_hits=sum(row["inference_cache_hits"] for row in results),
             inference_cache_misses=sum(row["inference_cache_misses"] for row in results),
             worker_seconds=[row["collection_seconds"] for row in results])
+
+    def _merge_result(self, row, *, player):
+        for batch in row["chunks"]:
+            self.advantage_buffers[player].add_packed_batch(batch, feature_encoding=row["feature_encoding"])
 
     def solve(self, *args, **kwargs):
         if self._closed:

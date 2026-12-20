@@ -1,0 +1,99 @@
+{
+  "source_experiment": "exp6_sd_cfr_parallel_48h",
+  "solver_config": {
+    "num_traversals": 320,
+    "advantage_network_layers": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+    ],
+    "advantage_network_type": "residual_layer_norm_centered_advantage_mlp",
+    "learning_rate": 0.004,
+    "learning_rate_schedule": "constant",
+    "batch_size_advantage": 2048,
+    "memory_capacity": 5000000,
+    "reinitialize_advantage_networks": false,
+    "advantage_network_train_steps": 200,
+    "target_processing": "standardize",
+    "target_clip_value": 1.0,
+    "target_standardize_epsilon": 1e-06,
+    "advantage_replay_sampling": "uniform",
+    "priority_alpha": 1.0,
+    "priority_epsilon": 1e-06,
+    "average_strategy_weighting": "uniform",
+    "replay_buffer_type": "compact",
+    "compute_exploitability": false,
+    "policy_training_mode": "disabled",
+    "collect_strategy_replay": false,
+    "policy_network_type": "mlp",
+    "policy_network_layers": [
+      32,
+      32
+    ],
+    "batch_size_strategy": 1024,
+    "policy_network_train_steps": 200,
+    "policy_network_train_every": 10,
+    "evaluation_interval": 25,
+    "num_iterations": 1000000
+  },
+  "execution_config": {
+    "parallel_num_workers": 8,
+    "parallel_run_seed": 0,
+    "parallel_backend": "ray",
+    "parallel_chunk_rows": 4096,
+    "parallel_max_rows_per_worker": 1000000,
+    "parallel_timeout_seconds": 300,
+    "parallel_ray_object_store_memory": 536870912,
+    "parallel_inference_cache_entries": 4096
+  },
+  "feature_encoder": {
+    "id": "fhp_lossless_suit_canonical_v1",
+    "version": 1,
+    "lossless_modulo_suit_symmetry": true,
+    "policy_layout": {
+      "name": "player_information_state",
+      "total_size": 183,
+      "card_size": 104
+    },
+    "full_state_layout": {
+      "name": "critic_full_state",
+      "total_size": 263,
+      "card_size": 156
+    },
+    "card_order": "channel_suit_rank",
+    "betting_encoding": "two_rounds_five_slots_fold_call_raise_one_hot"
+  },
+  "reference_vm": {
+    "machine_type": "n2-standard-16",
+    "vcpus": 16,
+    "memory_gib": 64,
+    "disk_gib": 200,
+    "provisioning": "STANDARD"
+  },
+  "source_sha256": {
+    "deep_cfr_poker/single_solver.py": "1fad7aae308ea0d3a22659b178892920ff5a448e8d6ec108222593274100f3c3",
+    "deep_cfr_poker/fhp_features.py": "5d662745179530c00f47f61559e276e03826e0d76c2aede7fdd0d1dddf505deb",
+    "experiments/fhp/exp6_sd_cfr_parallel_48h/config.py": "d2d2d4ad977008d92bf288559cff92deabc5e9a2ce54cb449ff3df612d0dcaa2",
+    "experiments/fhp/exp5_sd_cfr_parallel_24h/config.py": "d777d8da5e9f2bb953c109bdf16ad1cbccc91f8691a30bce33f75839350957fd",
+    "experiments/fhp/exp3_sd_cfr_structured_24h/config.py": "01b60f34a2f532ae3f993306c1dd4b1e30d20593b05eb9805013479682875deb",
+    "experiments/fhp/exp2_sd_cfr_24h/config.py": "2b3c71942c9c6ac38fb7cb471745e4470d6366ca29684861866eb0d0f22cd88a",
+    "experiments/fhp/exp4_sd_cfr_structured_n2_standard16/config.py": "afeb7ce5bbc7d51a1540a121849dc136dbca4ee130589122fa35bb2cfac8a734"
+  },
+  "average_policy_reference": {
+    "source_run": "exp33-compact36h-160c51c-r1-train",
+    "policy_network_type": "mlp",
+    "policy_network_layers": [
+      32,
+      32
+    ],
+    "batch_size_strategy": 1024,
+    "policy_network_train_steps": 200,
+    "policy_network_train_every": 10,
+    "average_strategy_weighting": "uniform"
+  }
+}

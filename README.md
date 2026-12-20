@@ -214,6 +214,15 @@ eight-layer width-32 advantage networks and two-layer width-32 policy network,
 and exports evaluated policies plus full recovery checkpoints. Four additional
 seeds are deferred until the initial result has been reviewed.
 
+## Experiment 14: SD-CFR Experiment 6 components in Deep CFR
+
+[Experiment 14](experiments/fhp/deep_cfr_sd6_72h/README.md) uses SD-CFR
+Experiment 6's original 183-feature inputs, advantage-learning configuration,
+lossless replay packing and eight traversal actors. Deep CFR retains its
+selected `2x32` average-policy learner. Seed 1234 runs for 72 solver hours on
+one `n2-standard-16` VM in `us-central1`, saving outputs to `europe-west1`.
+Richer features and four additional seeds are deferred to future runs.
+
 ## Archived conventional Deep CFR experiment
 
 The superseded experiment is retained under

@@ -309,7 +309,7 @@ class DeepCFRSolver(policy.Policy):
         self._replay_buffer_type = str(replay_buffer_type).lower()
 
         # Average-policy network.
-        self._strategy_memories = make_strategy_buffer(
+        self._strategy_memories = self._make_strategy_buffer(
             memory_capacity if self._collect_strategy_replay else 1,
             self._replay_buffer_type,
             info_state_size=self._embedding_size,
@@ -389,6 +389,9 @@ class DeepCFRSolver(policy.Policy):
         self._warned_strategy_buffer_too_small = False
 
     # ------------------------------------------------------------------ helpers
+
+    def _make_strategy_buffer(self, capacity, buffer_type, **kwargs):
+        return make_strategy_buffer(capacity, buffer_type, **kwargs)
 
     def _make_advantage_buffer(self, capacity, buffer_type, **kwargs):
         """Allocation hook for lossless replay representations."""
