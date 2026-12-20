@@ -54,6 +54,24 @@ and the presence and sizes of the training-state files and final archive chunks.
 Every Batch task repeats this check and runs numerical restoration and real-Ray
 continuation smoke tests before training. Full checksums are verified on restore.
 
+The Batch service account also needs **`storage.buckets.get`** on the output
+bucket to perform the location check. Object access alone is insufficient.
+For the default runner, a bucket-scoped read-only metadata role supplies this
+permission alongside its existing object access:
+
+```bash
+gcloud storage buckets add-iam-policy-binding \
+  gs://praxis-citron-391817-fhp-deep-cfr-results \
+  --member=serviceAccount:fhp-deep-cfr-runner@praxis-citron-391817.iam.gserviceaccount.com \
+  --role=roles/storage.legacyBucketReader
+```
+
+This binding was applied on 20 December 2026 after job
+`fhp-exp15-hcpu-20261220-042936` failed its bucket-location preflight on all
+three seeds. The source download and checksum passed, but training had not
+started; this failure provides no evidence about whole-VM memory use. The
+location check remains mandatory, and the VM allocation remains `n2-highcpu-16`.
+
 From the repository root, choose a fresh output prefix:
 
 ```bash
