@@ -12,7 +12,8 @@ three original Experiment 8 seeds from 48 to **72 cumulative active hours**.
 It restores the complete learner, optimizer, replay and policy history using
 the original code and runtime, with new checkpoints at 54, 60, 66 and 72 hours.
 The Batch preparation tool writes an immutable source bundle and three-seed job
-specification without uploading or submitting them.
+specification without uploading or submitting them. Each continuation uses an
+`n2-highcpu-16` VM (16 vCPUs, 16 GiB RAM) with a 14,000-MiB Batch memory request.
 
 ## Four-seed Deep CFR extension (Experiment 12)
 

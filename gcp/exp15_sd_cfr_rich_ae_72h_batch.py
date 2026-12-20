@@ -19,6 +19,9 @@ if __package__ in (None, ""):
 from experiments.fhp.exp15_sd_cfr_rich_ae_72h.source import (
     CONTRACT, SOURCE_COMMIT, SOURCE_URI, digest, validate_metadata,
 )
+from experiments.fhp.exp15_sd_cfr_rich_ae_72h.resources import (
+    MACHINE_TYPE, CPU_MILLI, VM_MEMORY_MIB, TASK_MEMORY_MIB,
+)
 
 PROJECT = "praxis-citron-391817"
 REGION = "us-central1"
@@ -43,6 +46,8 @@ def prepare_source(root, destination):
     identity = dict(learner_commit=SOURCE_COMMIT,
                     learner_implementation_sha256=CONTRACT["implementation_sha256"],
                     source_run_uri=SOURCE_URI,
+                    machine_type=MACHINE_TYPE, cpu_milli=CPU_MILLI,
+                    vm_memory_mib=VM_MEMORY_MIB, task_memory_mib=TASK_MEMORY_MIB,
                     overlay_sha256={name: digest(data) for name, data in overlay.items()})
     overlay["experiment15_source_manifest.json"] = json.dumps(identity, indent=2).encode()
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -188,11 +193,11 @@ RUN_RAY_SD_CFR_TESTS=1 python -m pytest -q tests/test_exp15_sd_cfr_rich_ae_72h.p
     count = 3 if production else 1
     return dict(taskGroups=[dict(taskCount=count, parallelism=count, taskCountPerNode=1,
         taskSpec=dict(runnables=[dict(script=dict(text=script))],
-                      computeResource=dict(cpuMilli=16000, memoryMib=60000),
+                      computeResource=dict(cpuMilli=CPU_MILLI, memoryMib=TASK_MEMORY_MIB),
                       maxRetryCount=0, maxRunDuration="172800s" if production else "14400s"))],
         allocationPolicy=dict(location=dict(allowedLocations=[f"regions/{region}"]),
             serviceAccount=dict(email=service_account), instances=[dict(policy=dict(
-                machineType="n2-standard-16", provisioningModel="STANDARD",
+                machineType=MACHINE_TYPE, provisioningModel="STANDARD",
                 bootDisk=dict(sizeGb=200, type="pd-balanced")))]),
         logsPolicy=dict(destination="CLOUD_LOGGING"),
         labels=dict(experiment="fhp-sdcfr-exp15-rich72", stage=kind))
@@ -222,7 +227,10 @@ def main():
         (args.output_dir / f"{kind}.json").write_text(json.dumps(job, indent=2) + "\n")
     record = dict(source_sha256=sha, source_uri=args.source_uri, output_uri=args.output_uri,
                   learner_commit=SOURCE_COMMIT, seeds=[0, 1, 2], additional_hours=24,
-                  cumulative_hours=72, region=args.region, submitted=False)
+                  cumulative_hours=72, region=args.region,
+                  machine_type=MACHINE_TYPE, cpu_milli=CPU_MILLI,
+                  vm_memory_mib=VM_MEMORY_MIB, task_memory_mib=TASK_MEMORY_MIB,
+                  submitted=False)
     (args.output_dir / "preparation.json").write_text(json.dumps(record, indent=2) + "\n")
     print(json.dumps(record, indent=2))
 

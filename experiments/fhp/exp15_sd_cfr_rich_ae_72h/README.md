@@ -3,9 +3,11 @@
 Continue **all three original Experiment 8 seeds (0, 1, 2)** from
 `sd8-rich48-20261101-234234` to **72 cumulative active training hours per seed**.
 This adds approximately 24 active hours per seed (72 seed-hours in total).
-The same eight traversal workers, `n2-standard-16` hardware class, rich AE
-representation, optimizer, fitting budget, replay sampling and uniform SD-CFR
-policy mixture are retained. No new hyperparameter search is involved.
+The same eight traversal workers, rich AE representation, optimizer, fitting
+budget, replay sampling and uniform SD-CFR policy mixture are retained. The
+continuation uses `n2-highcpu-16` (16 vCPUs, 16 GiB RAM), reducing memory from the
+original `n2-standard-16` VMs while retaining 16 vCPUs. No new hyperparameter
+search is involved. Source and continuation hardware are recorded separately.
 
 The original 6–48-hour policies remain in the continued archive. New exports
 are at **54, 60, 66 and 72 hours**, followed by a complete final training state.
@@ -82,14 +84,26 @@ gcloud batch jobs submit fhp-exp15-train-YYYYMMDD-HHMMSS \
   --config outputs/exp15-prepared/train.json
 ```
 
-Training allocates three concurrent standard `n2-standard-16` VMs, one per seed,
-with 200-GB disks. The 48-hour task limit allows time for setup, restoring state,
+Training allocates three concurrent, non-Spot `n2-highcpu-16` VMs, one per seed,
+with 200-GB disks. Each VM has 16 GiB RAM; the Batch task requests **14,000 MiB**
+(about 13.7 GiB), leaving room for the operating system and Batch agent. This
+resource choice was approved on 20 December 2026. The original learner peaks
+were approximately 2.87 GiB per seed; those measurements exclude Ray workers
+and do not constitute a whole-VM memory validation of the smaller machine.
+The standalone smoke job and each training task use the new VM size.
+
+The 48-hour task limit allows time for setup, restoring state,
 24 further active hours and exports. Tasks have no automatic retry. Conditional
 per-worker output claims prevent a second job from overwriting the same outputs.
 The optional standalone smoke job uses one VM; each training VM also runs its
 own smoke tests. If a task fails, use a fresh output prefix and restart that
 continuation from the unchanged original 48-hour source. Intermediate exports
 are playable policies; the full resumable state is saved at the final endpoint.
+
+Regenerate the source archive and job JSON files with `prepare` after pulling
+this change. Existing prepared files still describe their original resources;
+choose fresh source and output prefixes for the updated plan. Previously
+submitted jobs retain their original machine types.
 
 ## Outputs and interpretation
 

@@ -2,6 +2,7 @@
 import json
 from experiments.fhp.exp8_sd_cfr_rich_ae_48h import config as source
 from .source import CONTRACT, SOURCE_COMMIT, SOURCE_URI
+from .resources import MACHINE_TYPE, CPU_MILLI, VM_MEMORY_MIB, TASK_MEMORY_MIB
 
 EXPERIMENT_NAME = "exp15_sd_cfr_rich_ae_72h"
 ALGORITHM_ID = "rich_ae_uniform_sd_cfr_72h"
@@ -12,7 +13,8 @@ HOURS = source.HOURS
 ADDITIONAL_HOURS = 24
 TARGET_HOURS = tuple(range(6, 73, 6))
 SECONDS = tuple(h * 3600 for h in TARGET_HOURS)
-REFERENCE_VM = source.REFERENCE_VM
+REFERENCE_VM = dict(source.REFERENCE_VM, machine_type=MACHINE_TYPE,
+                    vcpus=CPU_MILLI // 1000, memory_gib=VM_MEMORY_MIB // 1024)
 RETAIN_FINAL_TRAINING_STATE = True
 FEATURE_ENCODER_METADATA = source.FEATURE_ENCODER_METADATA
 solver_config = source.solver_config
@@ -21,7 +23,10 @@ EXPERIMENT_METADATA = dict(
     source_experiment=source.EXPERIMENT_NAME, source_run_id=CONTRACT["source_run_id"],
     source_uri=SOURCE_URI, learner_commit=SOURCE_COMMIT,
     learner_implementation_sha256=CONTRACT["implementation_sha256"],
-    intended_change="continue_existing_rich_AE_trajectories_from_48_to_72_active_hours",
+    source_reference_vm=source.REFERENCE_VM,
+    continuation_resources=dict(machine_type=MACHINE_TYPE, cpu_milli=CPU_MILLI,
+                                vm_memory_mib=VM_MEMORY_MIB, task_memory_mib=TASK_MEMORY_MIB),
+    intended_change="continue_existing_rich_AE_trajectories_from_48_to_72_active_hours_on_lower_memory_N2_VMs",
     initialisation="restore_full_48h_learner_Adam_replay_RNG_and_policy_archive",
     primary_endpoint_hours=72, additional_hours=24,
     evaluation="deferred; training exports do not measure exploitability",

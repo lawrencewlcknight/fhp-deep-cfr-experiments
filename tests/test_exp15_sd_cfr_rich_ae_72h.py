@@ -149,6 +149,13 @@ def test_batch_is_three_seeds_with_pinned_runtime_and_safe_separate_output():
                               output_uri=batch.BUCKET + "/sd15-test", kind=kind)
         group = job["taskGroups"][0]
         assert group["taskCount"] == group["parallelism"] == count
+        assert group["taskSpec"]["computeResource"] == dict(cpuMilli=16000, memoryMib=14000)
+        assert 0 < batch.TASK_MEMORY_MIB < batch.VM_MEMORY_MIB == 16384
+        assert job["allocationPolicy"]["instances"][0]["policy"]["machineType"] == "n2-highcpu-16"
+        assert config.REFERENCE_VM["machine_type"] == "n2-highcpu-16"
+        assert config.REFERENCE_VM["memory_gib"] == 16
+        assert config.EXPERIMENT_METADATA["source_reference_vm"]["machine_type"] == "n2-standard-16"
+        assert config.EXPERIMENT_METADATA["source_reference_vm"]["memory_gib"] == 64
         script = group["taskSpec"]["runnables"][0]["script"]["text"]
         subprocess.run(["bash", "-n"], input=script, text=True, check=True)
         assert "uv python install 3.11.18" in script
@@ -187,5 +194,7 @@ def test_package_contains_original_learner_and_only_exp15_overlays(tmp_path):
         assert bundle.extractfile(name).read() == expected
         record = json.load(bundle.extractfile("experiment15_source_manifest.json"))
         assert record["learner_commit"] == source.SOURCE_COMMIT
+        assert record["machine_type"] == "n2-highcpu-16"
+        assert record["task_memory_mib"] == 14000
         assert all(n.startswith((batch.DIRECTORY + "/", "gcp/exp15_", "tests/test_exp15_"))
                    for n in record["overlay_sha256"])
