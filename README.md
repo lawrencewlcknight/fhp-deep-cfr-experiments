@@ -5,6 +5,15 @@ Future experiments use **`us-central1` for VMs and Batch jobs** and
 `gs://praxis-citron-391817-fhp-deep-cfr-results` (`europe-west1`). Historical
 job records retain the region in which each job was actually launched.
 
+## Rich-input SD-CFR continuation (Experiment 15)
+
+[Experiment 15](experiments/fhp/exp15_sd_cfr_rich_ae_72h/README.md) extends all
+three original Experiment 8 seeds from 48 to **72 cumulative active hours**.
+It restores the complete learner, optimizer, replay and policy history using
+the original code and runtime, with new checkpoints at 54, 60, 66 and 72 hours.
+The Batch preparation tool writes an immutable source bundle and three-seed job
+specification without uploading or submitting them.
+
 ## Four-seed Deep CFR extension (Experiment 12)
 
 The [additional-seed experiment](experiments/fhp/deep_cfr_paper_fhp_72h_additional_seeds/README.md)

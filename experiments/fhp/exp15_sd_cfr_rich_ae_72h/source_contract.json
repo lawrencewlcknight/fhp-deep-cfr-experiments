@@ -1,0 +1,57 @@
+{
+  "source_run_id": "sd8-rich48-20261101-234234",
+  "source_bucket": "gs://praxis-citron-391817-fhp-deep-cfr-results",
+  "source_commit": "ac56342ae92824e06b206dd909a99c897529e373",
+  "implementation_sha256": "fbca43b148af322ac50b4c8e7b51668adb0e40196cd06e66831ac2d74b11c0f0",
+  "runtime": {
+    "python": "3.11.18",
+    "torch": "2.7.0+cpu",
+    "numpy": "1.26.4",
+    "open_spiel": "1.6.3",
+    "ray": "2.51.2",
+    "torch_threads": 1,
+    "interop_threads": 1,
+    "device": "cpu"
+  },
+  "workers": {
+    "0": {
+      "task": "task_000_rich_ae_uniform_sd_cfr_48h_seed_0",
+      "files": {
+        "run_manifest.json": "f039f7225fed495c7c691be3838f7cb13d2bf18ad3fb8153f3e7a837ce41442c",
+        "SUCCESS.json": "3d0ca2152d9f9381c0f18fecfb6f435c965f07d46ea562ac247d1c169395b24b",
+        "checkpoint_manifest.json": "0eded9994c19b741e379671c61bf16c340174fa680e0d55f44d7dcdc1c453bb7",
+        "training_state/manifest.json": "8ec80e4e804c2ff5dade834953db974c3ba6dda339e2d9525be1de12e01972af",
+        "archive/time_48h.json": "9e3d56d3d6bcdd2f976140daf07502d0eb9873b1744aab718a847a34b0c724ce"
+      },
+      "active_seconds": 172801.27523765102,
+      "next_iteration": 29617,
+      "nodes_touched": 580276967
+    },
+    "1": {
+      "task": "task_001_rich_ae_uniform_sd_cfr_48h_seed_1",
+      "files": {
+        "run_manifest.json": "b1131c944dd80f34fc570fe48e83fbacd25cf3321b81c05075e903cbe2c6de28",
+        "SUCCESS.json": "2ed51ce0d0169945b34beff8c594a62ae1a738109f6b71fd0824ad35b28369f1",
+        "checkpoint_manifest.json": "1641936eb1d9bb921f04e57f5fb2a1b6e453d624884db53acafad280009fa215",
+        "training_state/manifest.json": "310631e11f38a9009cda6e01caea5807a03b1a2011db52a61185edfceaa764c6",
+        "archive/time_48h.json": "d6d5e1bb5938d690cd38bc80be298c21f24b0fb2972dee9617b8e981c6e0fda0"
+      },
+      "active_seconds": 172802.870586065,
+      "next_iteration": 27333,
+      "nodes_touched": 534389381
+    },
+    "2": {
+      "task": "task_002_rich_ae_uniform_sd_cfr_48h_seed_2",
+      "files": {
+        "run_manifest.json": "d231ed35298e36d4843869feab4b489374ec6f3d6e4b211d7446478bd331fbf2",
+        "SUCCESS.json": "1ac0620e00be7ec4253752c9546b2183010cdc4657d0e8a5111864d54e800a72",
+        "checkpoint_manifest.json": "29efdbe975512abf6ef974f7002ab161a2bfd990c8ff2497ead2cce884067e75",
+        "training_state/manifest.json": "50a02761509f904de2af37e2c3dc47c655ee4f8a44721e2423a2e5446a9467a2",
+        "archive/time_48h.json": "1fc7a5216b25a4a0d9468cbb239c04c7458d3c80ec2a03385f084256bdfacf35"
+      },
+      "active_seconds": 172802.02676503302,
+      "next_iteration": 27273,
+      "nodes_touched": 534256631
+    }
+  }
+}
