@@ -32,3 +32,5 @@ ignore = ["E501"]  # line length is enforced by formatter, not lint
 
 [tool.setuptools.package-data]
 "deep_cfr_poker.rich_ae" = ["provenance.json", "README.md"]
+"experiments.fhp.exp15_sd_cfr_rich_ae_72h" = ["source_contract.json"]
+"experiments.fhp.exp16_sd_cfr_head_to_head" = ["proposal.json"]

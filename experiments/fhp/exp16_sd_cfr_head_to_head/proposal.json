@@ -1,0 +1,454 @@
+{
+  "status": "proposal",
+  "proposed_experiment": 16,
+  "source_bucket": "gs://praxis-citron-391817-fhp-deep-cfr-results",
+  "cohorts": [
+    {
+      "experiment": 15,
+      "run": "fhp-exp15-hcpu-retry-20261220-143603",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "historical_weights": "uniform"
+    },
+    {
+      "experiment": 11,
+      "run": "fhp-exp11-train-20261207-212736",
+      "seeds": [
+        1234,
+        2025,
+        31415,
+        27182,
+        16180
+      ],
+      "historical_weights": "linear"
+    }
+  ],
+  "duplicate_pairs_per_shard": 5000,
+  "contrasts": [
+    {
+      "id": "rich_vs_steinberger_72h",
+      "primary": true,
+      "left_experiment": 15,
+      "left_hours": 72,
+      "right_experiment": 11,
+      "right_hours": 72,
+      "pairing": "all_seed_combinations",
+      "pairs_per_match": 100000
+    },
+    {
+      "id": "rich_vs_steinberger_24h",
+      "primary": false,
+      "left_experiment": 15,
+      "left_hours": 24,
+      "right_experiment": 11,
+      "right_hours": 24,
+      "pairing": "all_seed_combinations",
+      "pairs_per_match": 50000
+    },
+    {
+      "id": "rich_vs_steinberger_48h",
+      "primary": false,
+      "left_experiment": 15,
+      "left_hours": 48,
+      "right_experiment": 11,
+      "right_hours": 48,
+      "pairing": "all_seed_combinations",
+      "pairs_per_match": 50000
+    },
+    {
+      "id": "rich_vs_steinberger_60h",
+      "primary": false,
+      "left_experiment": 15,
+      "left_hours": 60,
+      "right_experiment": 11,
+      "right_hours": 60,
+      "pairing": "all_seed_combinations",
+      "pairs_per_match": 50000
+    },
+    {
+      "id": "exp15_48h_vs_24h",
+      "primary": false,
+      "left_experiment": 15,
+      "left_hours": 48,
+      "right_experiment": 15,
+      "right_hours": 24,
+      "pairing": "same_seed",
+      "pairs_per_match": 100000
+    },
+    {
+      "id": "exp15_72h_vs_48h",
+      "primary": false,
+      "left_experiment": 15,
+      "left_hours": 72,
+      "right_experiment": 15,
+      "right_hours": 48,
+      "pairing": "same_seed",
+      "pairs_per_match": 100000
+    },
+    {
+      "id": "exp15_72h_vs_60h",
+      "primary": false,
+      "left_experiment": 15,
+      "left_hours": 72,
+      "right_experiment": 15,
+      "right_hours": 60,
+      "pairing": "same_seed",
+      "pairs_per_match": 100000
+    },
+    {
+      "id": "exp11_48h_vs_24h",
+      "primary": false,
+      "left_experiment": 11,
+      "left_hours": 48,
+      "right_experiment": 11,
+      "right_hours": 24,
+      "pairing": "same_seed",
+      "pairs_per_match": 100000
+    },
+    {
+      "id": "exp11_72h_vs_48h",
+      "primary": false,
+      "left_experiment": 11,
+      "left_hours": 72,
+      "right_experiment": 11,
+      "right_hours": 48,
+      "pairing": "same_seed",
+      "pairs_per_match": 100000
+    },
+    {
+      "id": "exp11_72h_vs_60h",
+      "primary": false,
+      "left_experiment": 11,
+      "left_hours": 72,
+      "right_experiment": 11,
+      "right_hours": 60,
+      "pairing": "same_seed",
+      "pairs_per_match": 100000
+    }
+  ],
+  "checkpoints": [
+    {
+      "experiment": 11,
+      "seed": 1234,
+      "nominal_hours": 24,
+      "observed_hours": 24.172574661868893,
+      "iterations": 13,
+      "nodes": 243723879,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_1234/policies/seed_1234_iter_13.json",
+      "sha256": "2cb9f686eb51fd4316f1a19cc74e9ee3249f7b9f12c550fda72c55d2a718908d"
+    },
+    {
+      "experiment": 11,
+      "seed": 1234,
+      "nominal_hours": 48,
+      "observed_hours": 48.81454497883778,
+      "iterations": 28,
+      "nodes": 512657926,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_1234/policies/seed_1234_iter_28.json",
+      "sha256": "b453d8346a1d87dbb5e347e96d10e5e183ec16c25419a362603be3117d5c91a2"
+    },
+    {
+      "experiment": 11,
+      "seed": 1234,
+      "nominal_hours": 60,
+      "observed_hours": 60.28968607654194,
+      "iterations": 35,
+      "nodes": 643691118,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_1234/policies/seed_1234_iter_35.json",
+      "sha256": "6bde1d46c8166cf449d40909c7d4f11f03a3b168dd510e68e3870e1aa1483351"
+    },
+    {
+      "experiment": 11,
+      "seed": 1234,
+      "nominal_hours": 72,
+      "observed_hours": 72.71219126233999,
+      "iterations": 43,
+      "nodes": 783619331,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_1234/policies/seed_1234_iter_43.json",
+      "sha256": "0e2c07b75a43a8867cf866305306d3887d78c09914c3a29566bb6b129b3be679"
+    },
+    {
+      "experiment": 11,
+      "seed": 16180,
+      "nominal_hours": 24,
+      "observed_hours": 24.31557105536334,
+      "iterations": 15,
+      "nodes": 272915282,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_16180/policies/seed_16180_iter_15.json",
+      "sha256": "2bd62f50fd0082ad6796c38db148179ffed267c62556c64e61bac3b5495205dc"
+    },
+    {
+      "experiment": 11,
+      "seed": 16180,
+      "nominal_hours": 48,
+      "observed_hours": 48.53941458803528,
+      "iterations": 30,
+      "nodes": 551888312,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_16180/policies/seed_16180_iter_30.json",
+      "sha256": "f7f551633e45b7591a70f4bca3753a5ec627b2cceb0e7b20256403ee4e413de4"
+    },
+    {
+      "experiment": 11,
+      "seed": 16180,
+      "nominal_hours": 60,
+      "observed_hours": 60.26214767596777,
+      "iterations": 38,
+      "nodes": 685421697,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_16180/policies/seed_16180_iter_38.json",
+      "sha256": "6cde73915dc54054b76e1a75d5f30a4a1cec2bd2039b9bda3e86f6547af4a2ef"
+    },
+    {
+      "experiment": 11,
+      "seed": 16180,
+      "nominal_hours": 72,
+      "observed_hours": 72.08155445528388,
+      "iterations": 45,
+      "nodes": 813805569,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_16180/policies/seed_16180_iter_45.json",
+      "sha256": "4a9dfcb11884327a3db7f7672cecca55f87890fc1c50cbac2e617233b5772836"
+    },
+    {
+      "experiment": 11,
+      "seed": 2025,
+      "nominal_hours": 24,
+      "observed_hours": 24.601063951431662,
+      "iterations": 15,
+      "nodes": 274992167,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_2025/policies/seed_2025_iter_15.json",
+      "sha256": "76249d6e71d5a2f8cd07c3d7aa73e580dffd2b8a0b75b50f9e09667d99e7c15e"
+    },
+    {
+      "experiment": 11,
+      "seed": 2025,
+      "nominal_hours": 48,
+      "observed_hours": 48.111309002819155,
+      "iterations": 31,
+      "nodes": 549273814,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_2025/policies/seed_2025_iter_31.json",
+      "sha256": "caa5f5cf372c706839576be27eca25b3b0128212b9a66e453cf03e29b680ec40"
+    },
+    {
+      "experiment": 11,
+      "seed": 2025,
+      "nominal_hours": 60,
+      "observed_hours": 61.081812818823046,
+      "iterations": 40,
+      "nodes": 701261608,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_2025/policies/seed_2025_iter_40.json",
+      "sha256": "a78e5c84e6fe133fdc0d6ab2233a5f92ed31e59e6956dcaa0f78c28097705f4a"
+    },
+    {
+      "experiment": 11,
+      "seed": 2025,
+      "nominal_hours": 72,
+      "observed_hours": 72.58841892378084,
+      "iterations": 47,
+      "nodes": 823074642,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_2025/policies/seed_2025_iter_47.json",
+      "sha256": "da9000ff37498dfba58f35c1e593e15a94c833e6465b89598fe6a519738cc609"
+    },
+    {
+      "experiment": 11,
+      "seed": 27182,
+      "nominal_hours": 24,
+      "observed_hours": 25.208454116207506,
+      "iterations": 11,
+      "nodes": 206193064,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_27182/policies/seed_27182_iter_11.json",
+      "sha256": "de5d23eb8768f9ac304d0bb1a89a7881c6049890f05d1e161328c874e6ba73a4"
+    },
+    {
+      "experiment": 11,
+      "seed": 27182,
+      "nominal_hours": 48,
+      "observed_hours": 48.7142188422889,
+      "iterations": 22,
+      "nodes": 401754095,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_27182/policies/seed_27182_iter_22.json",
+      "sha256": "6292e502d87ca39be78d25bf7bf42c608d35e480a86bd205cb5522a448e4015c"
+    },
+    {
+      "experiment": 11,
+      "seed": 27182,
+      "nominal_hours": 60,
+      "observed_hours": 60.33203226468751,
+      "iterations": 27,
+      "nodes": 499697845,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_27182/policies/seed_27182_iter_27.json",
+      "sha256": "f7ab2b203d99e8f3d6ffe4a63c96ddd3d64cc9287052077052e207d7cef505f6"
+    },
+    {
+      "experiment": 11,
+      "seed": 27182,
+      "nominal_hours": 72,
+      "observed_hours": 73.02549649572973,
+      "iterations": 33,
+      "nodes": 602487351,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_27182/policies/seed_27182_iter_33.json",
+      "sha256": "8599d65502816dab341d4f7b10548147d98e9c23ab7b3add39167c24eb00a541"
+    },
+    {
+      "experiment": 11,
+      "seed": 31415,
+      "nominal_hours": 24,
+      "observed_hours": 24.225438834221666,
+      "iterations": 16,
+      "nodes": 293232573,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_31415/policies/seed_31415_iter_16.json",
+      "sha256": "8609bca6bf4ce5861369839515ee1c6bf3fd2c92cd769f4ceda6eb648d150cbb"
+    },
+    {
+      "experiment": 11,
+      "seed": 31415,
+      "nominal_hours": 48,
+      "observed_hours": 49.48565975462861,
+      "iterations": 33,
+      "nodes": 604018727,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_31415/policies/seed_31415_iter_33.json",
+      "sha256": "e9f9ef9afaf9d8e2425b5d78ed2585186613953f9cb1888f66d4f7e1e958cbc1"
+    },
+    {
+      "experiment": 11,
+      "seed": 31415,
+      "nominal_hours": 60,
+      "observed_hours": 60.95505241379778,
+      "iterations": 41,
+      "nodes": 739213190,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_31415/policies/seed_31415_iter_41.json",
+      "sha256": "c0c69258150a6a5b7e8bb297338b6cd05f54a6df02365cab94149ec9ed8d11f8"
+    },
+    {
+      "experiment": 11,
+      "seed": 31415,
+      "nominal_hours": 72,
+      "observed_hours": 73.23893236954083,
+      "iterations": 49,
+      "nodes": 882866690,
+      "manifest": "fhp-exp11-train-20261207-212736/seed_31415/policies/seed_31415_iter_49.json",
+      "sha256": "4a389b3b3b5ab91ee65da90c95072393aa577c6aa6424930e5bcd6590b09ea94"
+    },
+    {
+      "experiment": 15,
+      "seed": 0,
+      "nominal_hours": 24,
+      "observed_hours": 24.00087288318361,
+      "iterations": 14838,
+      "nodes": 291386613,
+      "manifest": "fhp-exp15-hcpu-retry-20261220-143603/workers/task_000_rich_ae_uniform_sd_cfr_72h_seed_0/archive/time_24h.json",
+      "sha256": "e542209aa2c4cf9131438a1ea2eb6f744bc5ab165cfd29dc03f90e293411f522"
+    },
+    {
+      "experiment": 15,
+      "seed": 0,
+      "nominal_hours": 48,
+      "observed_hours": 48.0002265055475,
+      "iterations": 29616,
+      "nodes": 580276967,
+      "manifest": "fhp-exp15-hcpu-retry-20261220-143603/workers/task_000_rich_ae_uniform_sd_cfr_72h_seed_0/archive/time_48h.json",
+      "sha256": "9e3d56d3d6bcdd2f976140daf07502d0eb9873b1744aab718a847a34b0c724ce"
+    },
+    {
+      "experiment": 15,
+      "seed": 0,
+      "nominal_hours": 60,
+      "observed_hours": 60.00008461568001,
+      "iterations": 37456,
+      "nodes": 732337340,
+      "manifest": "fhp-exp15-hcpu-retry-20261220-143603/workers/task_000_rich_ae_uniform_sd_cfr_72h_seed_0/archive/time_60h.json",
+      "sha256": "d64c32d9262af0ad433189079040e9f9a584f4a5181bb85cbfae1291183097af"
+    },
+    {
+      "experiment": 15,
+      "seed": 0,
+      "nominal_hours": 72,
+      "observed_hours": 72.0012817609464,
+      "iterations": 45370,
+      "nodes": 889552927,
+      "manifest": "fhp-exp15-hcpu-retry-20261220-143603/workers/task_000_rich_ae_uniform_sd_cfr_72h_seed_0/archive/time_72h.json",
+      "sha256": "d247685bdb124866aa6222aee9d9c4f3c3918e1c0e670ad5a60d344f3ad9a3ae"
+    },
+    {
+      "experiment": 15,
+      "seed": 1,
+      "nominal_hours": 24,
+      "observed_hours": 24.001395929978607,
+      "iterations": 13911,
+      "nodes": 272747951,
+      "manifest": "fhp-exp15-hcpu-retry-20261220-143603/workers/task_001_rich_ae_uniform_sd_cfr_72h_seed_1/archive/time_24h.json",
+      "sha256": "9854083bf92a240d06dae2e8ddc05e75ecaacb67393f2cfa590a7e2c17b6a84a"
+    },
+    {
+      "experiment": 15,
+      "seed": 1,
+      "nominal_hours": 48,
+      "observed_hours": 48.00067843580333,
+      "iterations": 27332,
+      "nodes": 534389381,
+      "manifest": "fhp-exp15-hcpu-retry-20261220-143603/workers/task_001_rich_ae_uniform_sd_cfr_72h_seed_1/archive/time_48h.json",
+      "sha256": "d6d5e1bb5938d690cd38bc80be298c21f24b0fb2972dee9617b8e981c6e0fda0"
+    },
+    {
+      "experiment": 15,
+      "seed": 1,
+      "nominal_hours": 60,
+      "observed_hours": 60.0002236689036,
+      "iterations": 34500,
+      "nodes": 675292749,
+      "manifest": "fhp-exp15-hcpu-retry-20261220-143603/workers/task_001_rich_ae_uniform_sd_cfr_72h_seed_1/archive/time_60h.json",
+      "sha256": "1ab065f908c7eb39ce3614e4edeaa98e33dfe980fcc6551774451c6179841f58"
+    },
+    {
+      "experiment": 15,
+      "seed": 1,
+      "nominal_hours": 72,
+      "observed_hours": 72.0005703221622,
+      "iterations": 41774,
+      "nodes": 817312791,
+      "manifest": "fhp-exp15-hcpu-retry-20261220-143603/workers/task_001_rich_ae_uniform_sd_cfr_72h_seed_1/archive/time_72h.json",
+      "sha256": "bba421a1ab4cb7bc10e5109cf2dc1857b2931cded44795bb45af1cdcb9ecba6c"
+    },
+    {
+      "experiment": 15,
+      "seed": 2,
+      "nominal_hours": 24,
+      "observed_hours": 24.000508302640277,
+      "iterations": 13734,
+      "nodes": 268684333,
+      "manifest": "fhp-exp15-hcpu-retry-20261220-143603/workers/task_002_rich_ae_uniform_sd_cfr_72h_seed_2/archive/time_24h.json",
+      "sha256": "5307649144cb65864f63c1ba277d5b4d2fba206ca63d2eaf5f57cf75a3d0a2f8"
+    },
+    {
+      "experiment": 15,
+      "seed": 2,
+      "nominal_hours": 48,
+      "observed_hours": 48.00044498110945,
+      "iterations": 27272,
+      "nodes": 534256631,
+      "manifest": "fhp-exp15-hcpu-retry-20261220-143603/workers/task_002_rich_ae_uniform_sd_cfr_72h_seed_2/archive/time_48h.json",
+      "sha256": "1fc7a5216b25a4a0d9468cbb239c04c7458d3c80ec2a03385f084256bdfacf35"
+    },
+    {
+      "experiment": 15,
+      "seed": 2,
+      "nominal_hours": 60,
+      "observed_hours": 60.00058707422084,
+      "iterations": 33686,
+      "nodes": 660132493,
+      "manifest": "fhp-exp15-hcpu-retry-20261220-143603/workers/task_002_rich_ae_uniform_sd_cfr_72h_seed_2/archive/time_60h.json",
+      "sha256": "3f244f4d815e2cb1a46e9ba4b23710ef50303ccc634bd16ca1f14cda36383c24"
+    },
+    {
+      "experiment": 15,
+      "seed": 2,
+      "nominal_hours": 72,
+      "observed_hours": 72.00153932323474,
+      "iterations": 40578,
+      "nodes": 794944606,
+      "manifest": "fhp-exp15-hcpu-retry-20261220-143603/workers/task_002_rich_ae_uniform_sd_cfr_72h_seed_2/archive/time_72h.json",
+      "sha256": "5ef41952f07bc6ad47a7c4c762ac68e60cad5949540ee8bca90057b871431b5b"
+    }
+  ]
+}
