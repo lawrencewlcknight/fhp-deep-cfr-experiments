@@ -5,6 +5,13 @@ Future experiments use **`us-central1` for VMs and Batch jobs** and
 `gs://praxis-citron-391817-fhp-deep-cfr-results` (`europe-west1`). Historical
 job records retain the region in which each job was actually launched.
 
+## Five-seed Deep CFR continuation (Experiment 17)
+
+[Experiment 17](experiments/fhp/exp17_deep_cfr_continuation/README.md) resumes
+the five paper-derived FHP learners from Experiments 10 and 12 in one Batch job.
+Each seed trains for **24 additional active hours** from its own saved endpoint.
+The analysis pairs the two endpoints for each seed and retains the full learning curves.
+
 ## Rich-input SD-CFR continuation (Experiment 15)
 
 [Experiment 15](experiments/fhp/exp15_sd_cfr_rich_ae_72h/README.md) extends all

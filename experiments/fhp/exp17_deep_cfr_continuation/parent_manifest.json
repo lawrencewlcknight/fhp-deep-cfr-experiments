@@ -1,0 +1,69 @@
+{
+  "experiment_id": 17,
+  "additional_active_hours": 24,
+  "source_generation": "1797002258386405",
+  "environment_generation": "1797002258022022",
+  "environment_sha256": "bf3b0939b6508635ba48dc2139a80ccf8ea86ff66d03d72990510850336f310b",
+  "parents": {
+    "1234": {
+      "run_id": "fhp-exp10-paper-72h-20261206-171505",
+      "crc32c_hash": "OqijTQ==",
+      "generation": "1797002258106355",
+      "md5_hash": "FTRNvOm8h9Pe4xBwZvbriw==",
+      "size": 3111120843,
+      "iteration": 189,
+      "nodes_touched": 116252412,
+      "active_training_seconds": 260305.171642486,
+      "policy_fitting_seconds": 87632.17985782205,
+      "num_checkpoints": 146
+    },
+    "2025": {
+      "run_id": "fhp-exp12-paper-72h-20261206-232022",
+      "crc32c_hash": "YPQTvA==",
+      "generation": "1797002261469247",
+      "md5_hash": "XHzSg/iTYZtG1OlxKSt5Rw==",
+      "size": 3300519627,
+      "iteration": 200,
+      "nodes_touched": 123233635,
+      "active_training_seconds": 259218.01740448107,
+      "policy_fitting_seconds": 82753.79245481285,
+      "num_checkpoints": 147
+    },
+    "16180": {
+      "run_id": "fhp-exp12-paper-72h-20261206-232022",
+      "crc32c_hash": "tqXhqA==",
+      "generation": "1797002260900829",
+      "md5_hash": "jV5xQ9fN7SU9IOHoEHlo7Q==",
+      "size": 3161510475,
+      "iteration": 192,
+      "nodes_touched": 118028622,
+      "active_training_seconds": 260237.19239880916,
+      "policy_fitting_seconds": 86228.42426040396,
+      "num_checkpoints": 146
+    },
+    "27182": {
+      "run_id": "fhp-exp12-paper-72h-20261206-232022",
+      "crc32c_hash": "Jt9+AA==",
+      "generation": "1797002262133748",
+      "md5_hash": "MhDgMQBnFsxvjdkajYsEWg==",
+      "size": 3217616395,
+      "iteration": 195,
+      "nodes_touched": 120225203,
+      "active_training_seconds": 260382.41340864717,
+      "policy_fitting_seconds": 85963.29740915485,
+      "num_checkpoints": 148
+    },
+    "31415": {
+      "run_id": "fhp-exp12-paper-72h-20261206-232022",
+      "crc32c_hash": "Y2ljZg==",
+      "generation": "1797002262755667",
+      "md5_hash": "NFmrh3WwGQd/7Vv44RJnCQ==",
+      "size": 3173051211,
+      "iteration": 193,
+      "nodes_touched": 118607354,
+      "active_training_seconds": 260108.1388207588,
+      "policy_fitting_seconds": 86296.42708828599,
+      "num_checkpoints": 147
+    }
+  }
+}
